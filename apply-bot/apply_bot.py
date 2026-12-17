@@ -899,7 +899,7 @@ def rule_answer(label, kind, options, job, extra=None):
     if has(" state ", "province", "region"): return A["state"] if A else ("India" if req else "")
     if has("postal", "zip", "pin code", "pincode", "postcode"): return A["postal_code"] if A else ""
     if has("previously worked", "previously been employed", "worked for us", "former employee", "ever been employed", "worked here before", "employed by"):
-        past = ("acme", "betaconsulting", "aon", "gamma", "talent enterprise")
+        past = tuple(str(x).lower() for x in P.get("past_employers", []) if str(x).strip())
         comp = (job.get("company") or "").lower()
         return "Yes" if comp and any(p_ in comp for p_ in past) else "No"
     if has("linkedin"): return P["linkedin"]

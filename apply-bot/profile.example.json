@@ -48,5 +48,10 @@
   "agile": 6,
   "jira": 6,
   "sql": 3
- }
+ },
+ "past_employers": [
+  "Acme Analytics",
+  "Beta Consulting",
+  "Gamma AI"
+ ]
 }

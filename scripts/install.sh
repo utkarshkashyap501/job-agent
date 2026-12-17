@@ -28,4 +28,4 @@ if [[ ! -d "$JH/apply-bot/.venv" ]]; then
   "$JH/apply-bot/.venv/bin/python" -m playwright install chromium
 fi
 python3 -m pip install -q --user reportlab 2>/dev/null || python3 -m pip install -q --break-system-packages reportlab
-echo "Installed. Next: edit $JH/apply-bot/config.json, $JH/apply-bot/profile.json and $JH/.ai_keys.json, then follow SETUP.md from step 5."
+echo "Installed. Next: edit $JH/apply-bot/config.json, $JH/apply-bot/profile.json and $JH/.ai_keys.json, then continue with CLAUDE.md."

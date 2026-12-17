@@ -1,6 +1,6 @@
 on run
 	set res to (POSIX path of (path to me)) & "Contents/Resources/"
-	set opts to {"🖥️  Open Job Agent (just what it needs)", "🟢  Start everything (adds Telegram bot, keep-awake, auto-restart)", "🔗  Open the dashboard (if it's already running)", "📊  Check status", "🔴  Stop Job Agent (turn everything off)", "🌐  Open n8n editor", "📖  Open README", "🛠️  Open setup guide", "📁  Open logs folder"}
+	set opts to {"🖥️  Open Job Agent (just what it needs)", "🟢  Start everything (adds Telegram bot, keep-awake, auto-restart)", "🔗  Open the dashboard (if it's already running)", "📊  Check status", "🔴  Stop Job Agent (turn everything off)", "🌐  Open n8n editor", "📖  Open the guide", "📁  Open logs folder"}
 	set c to choose from list opts with title "Job Agent" with prompt "Hi! What would you like to do?
 
 • Open Job Agent: Docker, n8n, resume renderer and the dashboard only.
@@ -25,10 +25,8 @@ on run
 		my runScript(res & "status.sh", "")
 	else if f contains "n8n" then
 		open location "http://localhost:5678"
-	else if f contains "README" then
-		do shell script "open -e " & quoted form of (res & "README.md")
-	else if f contains "setup" then
-		do shell script "open -e " & quoted form of (res & "SETUP-GUIDE.md")
+	else if f contains "guide" then
+		do shell script "open -e " & quoted form of (res & "CLAUDE.md")
 	else if f contains "logs" then
 		do shell script "mkdir -p ~/Library/Logs/JobAgent && open ~/Library/Logs/JobAgent ~/job-hunter/logs"
 	end if

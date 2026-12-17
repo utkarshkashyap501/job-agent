@@ -1,0 +1,7 @@
+{
+ "port": 8766,
+ "bind": "127.0.0.1",
+ "hunt_key": "CHANGE_ME_HUNT_KEY",
+ "n8n_url": "http://localhost:5678",
+ "watch_minutes": 60
+}

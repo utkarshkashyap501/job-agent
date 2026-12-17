@@ -1,0 +1,7 @@
+# Apply helper (apply-bot/.venv)
+playwright>=1.45
+pypdf>=4
+pyobjc-framework-Vision; sys_platform == "darwin"
+pyobjc-framework-Quartz; sys_platform == "darwin"
+# Resume renderer
+reportlab>=4

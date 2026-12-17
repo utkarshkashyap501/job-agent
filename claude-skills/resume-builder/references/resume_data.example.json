@@ -1,0 +1,77 @@
+{
+  "name": "Alex Sample",
+  "contact": [
+    "India",
+    "+91 90000 00000",
+    "you@example.com",
+    "linkedin.com/in/your-profile"
+  ],
+  "summary": "Digital Product Operations professional with 5+ years driving end-to-end digital product lifecycle management, process optimisation, and customer experience strategy for global enterprise clients. PMP-certified with a proven track record of functional ownership, cross-functional team leadership, and independent decision-making across platform delivery, vendor coordination, and C-level stakeholder engagement in APAC, EMEA, and international markets. Proficient in JIRA, Confluence, Google Workspace, and Smartsheet. Open to relocation globally.",
+  "experience": [
+    {
+      "title": "Senior Analyst",
+      "dates": "Mar 2024 – Present",
+      "company": "Acme Talent Labs",
+      "company_desc": "Global HR technology & talent assessment platform — Fortune 500 enterprises and government clients across 15+ countries",
+      "bullets": [
+        "**Served as sole functional owner** of the Atlas AI platform — independently signing off on release readiness, platform configuration, and go/no-go decisions across all major product cycles, achieving zero critical defects.",
+        "**Led and mentored cross-functional delivery teams** across Engineering, Data Science, UX/UI, and QA — coordinating sprint planning, UAT governance, and post-launch hypercare while serving as the primary escalation point for technical and client issues.",
+        "**Managed third-party vendors and implementation partners** end-to-end — owning contracts, delivery accountability, and quality oversight — reducing release cycle time by 20% through structured governance and proactive risk mitigation.",
+        "**Facilitated customer experience (CX) activities** including customer journey mapping, stakeholder workshops, and engagement strategy development to inform platform design and UX/UI improvements.",
+        "**Acted as single point of accountability** for enterprise client relationships across APAC and EMEA — leading executive workshops, go-live programmes, and post-deployment reviews, directly contributing to contract renewals and improved client NPS.",
+        "**Leveraged AI tools** (ChatGPT, Claude, Gemini) to automate and enhance content creation workflows, curate AI-generated content for quality and relevance, and streamline documentation cycles."
+      ]
+    },
+    {
+      "title": "Analyst",
+      "dates": "Jun 2022 – Feb 2024",
+      "company": "Beta Consulting",
+      "company_desc": "HR advisory & leadership consulting firm, Spencer Stuart company — serving global enterprise clients across financial services, technology, and public sector",
+      "award": "Star Performer Award — recognised for 6+ consecutive months of flawless, zero-defect project delivery",
+      "bullets": [
+        "**Held end-to-end operational ownership** of concurrent SaaS platform implementations — independently managing solution design, vendor coordination, UAT, end-user training, and post-go-live support while maintaining an 85% on-time delivery rate.",
+        "**Drove roadmap prioritisation decisions** in direct partnership with digital product owners and C-level stakeholders, translating business strategy into delivery-ready operational plans.",
+        "**Owned quality assurance governance** across structured UAT, SIT, and validation protocols, reducing post-deployment defects by 20%; authored BRDs, Functional Specifications, test plans, and release notes."
+      ]
+    },
+    {
+      "title": "Senior Data Analyst",
+      "dates": "Sep 2020 – May 2022",
+      "company": "Gamma AI",
+      "company_desc": "AI & machine learning platform company delivering data solutions for enterprise retail and consumer clients",
+      "award": "Promoted from Data Analyst within 14 months (Sep 2020 – Nov 2021)",
+      "bullets": [
+        "**Delivered AI-driven data implementation, validation, and quality assurance workflows** for a Fortune 500 retail client across 10+ markets — ensuring data integrity and pipeline reliability for large-scale AI model deployments.",
+        "**Optimised ETL pipelines and data workflows,** achieving a 20% improvement in data accuracy and a 30% reduction in processing time — directly enhancing downstream AI model performance and reliability."
+      ]
+    }
+  ],
+  "core_competencies": [
+    "Digital Product Operations",
+    "SaaS Platform Implementation",
+    "AI-Enabled Content Operations",
+    "Agile / Scrum & Sprint Planning",
+    "Customer Experience (CX) Strategy",
+    "UAT • SIT • QA Governance",
+    "Cross-functional Team Leadership",
+    "Process Optimisation & Automation",
+    "BRD / FRD Documentation",
+    "Vendor & Partner Management",
+    "Data-Driven Decision Making",
+    "JIRA • Confluence • Google Workspace",
+    "Stakeholder Communication",
+    "Risk Management & Mitigation",
+    "Smartsheet • PMP • Kanban"
+  ],
+  "certifications_education": [
+    {
+      "left": "Project Management Professional (PMP) — PMI",
+      "right": "B.Tech – Computer Science Engineering"
+    },
+    {
+      "left": "AI Fluency: Frameworks & Foundations — Anthropic",
+      "right": "Example Institute of Technology | 2017–2021"
+    }
+  ],
+  "footer": "Open to relocation • Available for international engagements • References on request"
+}

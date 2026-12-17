@@ -1,0 +1,56 @@
+{
+ "routes": {
+  "openai/gpt-oss-120b": [
+   [
+    "groq",
+    "*"
+   ],
+   [
+    "nvidia",
+    "minimaxai/minimax-m3.1-flash"
+   ],
+   [
+    "gemini",
+    "gemini-3.5-flash-lite"
+   ]
+  ],
+  "qwen": [
+   [
+    "groq",
+    "*"
+   ],
+   [
+    "nvidia",
+    "minimaxai/minimax-m3.1-flash"
+   ],
+   [
+    "gemini",
+    "gemini-3.5-flash-lite"
+   ]
+  ],
+  "openai/gpt-oss-20b": [
+   [
+    "gemini",
+    "gemini-3.5-flash-lite"
+   ],
+   [
+    "groq",
+    "*"
+   ],
+   [
+    "nvidia",
+    "minimaxai/minimax-m3.1-flash"
+   ]
+  ],
+  "default": [
+   [
+    "groq",
+    "*"
+   ],
+   [
+    "nvidia",
+    "minimaxai/minimax-m3.1-flash"
+   ]
+  ]
+ }
+}

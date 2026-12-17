@@ -1,0 +1,18 @@
+# Personal data and secrets: never commit these
+apply-bot/config.json
+apply-bot/profile.json
+config/ai_keys.json
+.ai_keys.json
+**/.ai_keys.json
+logs/
+data/
+resumes/
+chrome-profile*/
+*.db
+*.sqlite
+*.log
+*.bak
+.venv/
+__pycache__/
+.DS_Store
+secret*.txt

@@ -1,0 +1,52 @@
+{
+ "_note": "Facts the apply helper may type into forms. Edit freely. Leave a value empty to make the helper skip it and list it for you.",
+ "first_name": "Alex",
+ "last_name": "Sample",
+ "full_name": "Alex Sample",
+ "email": "you@example.com",
+ "phone": "+91 90000 00000",
+ "phone_local": "9000000000",
+ "phone_country_code": "+91",
+ "city": "Bengaluru",
+ "country": "India",
+ "linkedin": "https://www.linkedin.com/in/your-profile",
+ "github": "https://github.com/your-handle",
+ "website": "https://your-handle.github.io",
+ "current_company": "Acme Analytics",
+ "current_title": "Senior Analyst",
+ "years_experience": 6,
+ "notice_period": "Immediate",
+ "current_ctc": "12 LPA",
+ "expected_ctc": "Negotiable",
+ "degree": "B.Tech",
+ "field_of_study": "Computer Science Engineering",
+ "school": "Example Institute of Technology",
+ "graduation_year": "2020",
+ "certifications": "PMP",
+ "work_authorization_india": "Yes",
+ "willing_to_relocate": "Yes, within or outside India",
+ "willing_to_travel": "Yes",
+ "last_working_day_at_current": "",
+ "reason_for_leaving": "Better career growth opportunities",
+ "current_ctc_lakhs": 12,
+ "last_working_day": "",
+ "currently_employed": "Yes",
+ "addresses": {
+  "bengaluru": {
+   "line1": "Example Street 1",
+   "city": "Bangalore",
+   "state": "Karnataka",
+   "postal_code": "560001",
+   "full": "Example Street 1, Bangalore - 560001"
+  }
+ },
+ "_address_rule": "Bengaluru address for Bengaluru and other South India jobs, Delhi address for Delhi-NCR jobs, otherwise 'India' only when the field is mandatory.",
+ "_ctc_rule": "Expected CTC: 'Negotiable' where free text is allowed, otherwise left for you.",
+ "years_by_skill": {
+  "product management": 5,
+  "business analysis": 6,
+  "agile": 6,
+  "jira": 6,
+  "sql": 3
+ }
+}

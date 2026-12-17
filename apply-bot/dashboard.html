@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Agent</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #14171f; --muted: #6b7280; --line: #e6e8ec;
+    --navy: #1f4e8c; --navy-soft: #e8eef7; --green: #1a7f4b; --green-soft: #e4f4ea;
+    --amber: #a15c00; --amber-soft: #fdf1dc; --red: #b42318; --red-soft: #fdeceb; --violet: #5b3fb5; --violet-soft: #efeafd;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+  .brand { white-space: nowrap; font-weight: 700; font-size: 16px; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+  .brand i { width: 10px; height: 10px; border-radius: 3px; background: var(--navy); display: inline-block; }
+  .health { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; background: #c4c8cf; }
+  .dot.on { background: #22a35a; } .dot.off { background: var(--red); }
+  .spacer { flex: 1; }
+  .linkbox { display: flex; gap: 6px; }
+  input[type=text], textarea { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: #fff; color: var(--ink); }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--navy-soft); border-color: var(--navy); }
+  .linkbox input { width: 100%; min-width: 120px; }
+  .linkbox { flex: 1 1 260px; min-width: 230px; max-width: 380px; }
+  .linkbox button { white-space: nowrap; flex-shrink: 0; }
+  .bar { flex-wrap: wrap; row-gap: 8px; }
+  .bar > button { white-space: nowrap; flex-shrink: 0; }
+  button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #c9ced6; background: #fafbfc; }
+  button.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  button.primary:hover { background: #193f72; }
+  button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 5px 8px; }
+  button.ghost:hover { color: var(--ink); background: #f0f1f3; }
+  button.sm { padding: 4px 9px; font-size: 12.5px; }
+  button.sm.gwarn { background: var(--red); border-color: var(--red); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 60px; }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .stage { padding: 14px 16px; border-right: 1px solid var(--line); cursor: pointer; position: relative; transition: background .12s; }
+  .stage:last-child { border-right: 0; }
+  .stage:hover { background: #fafbfc; }
+  .stage.sel { background: var(--navy-soft); }
+  .stage .n { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stage .t { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stage .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stage:not(:last-child):not(.passed)::after { content: "›"; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); color: #b8bdc6; font-size: 18px; background: var(--panel); line-height: 1; z-index: 1; }
+
+  .tabs { display: flex; gap: 4px; margin: 22px 0 12px; border-bottom: 1px solid var(--line); }
+  .tab { padding: 9px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.sel { color: var(--ink); border-color: var(--navy); }
+  .tab .c { font-weight: 600; font-size: 12px; background: #eef0f3; border-radius: 10px; padding: 1px 7px; margin-left: 6px; color: var(--muted); }
+  .tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .tools input { width: 240px; }
+  select { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); cursor: pointer; }
+  select.set { border-color: var(--navy); background: var(--navy-soft); color: var(--navy); font-weight: 600; }
+  .filters select { max-width: 170px; }
+  .flabel { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-right: -4px; }
+  .tools .hint { color: var(--muted); font-size: 12.5px; }
+
+  /* jobs */
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .list .cols { border-radius: var(--radius) var(--radius) 0 0; }
+  #jobs .job:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+  .cols, .job { display: grid; grid-template-columns: 52px minmax(220px, 2.2fr) minmax(110px, 1fr) minmax(110px, 1fr) 130px 84px 330px; gap: 12px; align-items: center; padding: 12px 16px; }
+  .cols { padding: 9px 16px; background: #fafbfc; border-bottom: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 61px; z-index: 2; }
+  .cols > div { white-space: nowrap; overflow: visible; }
+  .cols .sortable { cursor: pointer; user-select: none; } .cols .sortable:hover { color: var(--ink); } .cols .on { color: var(--navy); }
+  .job { border-bottom: 1px solid var(--line); cursor: pointer; }
+  .cell { font-size: 13px; color: #3d4450; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cell.sub { font-size: 12px; color: var(--muted); }
+  .job:last-child { border-bottom: 0; }
+  .job:hover { background: #fbfbfc; }
+  .score { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; background: #f0f1f3; color: var(--muted); }
+  .score.hi { background: var(--green-soft); color: var(--green); }
+  .score.mid { background: var(--amber-soft); color: var(--amber); }
+  .score.lo { background: #f2f3f5; color: #8a9099; }
+  .role { font-weight: 650; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .meta b { color: #3d4450; font-weight: 600; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: #eef0f3; color: #4b5260; }
+  .chip.decide { background: var(--navy-soft); color: var(--navy); }
+  .chip.later { background: #eef0f3; color: #3d4450; }
+  .chip.working { background: var(--violet-soft); color: var(--violet); }
+  .chip.review { background: var(--amber-soft); color: var(--amber); }
+  .chip.applied { background: var(--green-soft); color: var(--green); }
+  .chip.passed { background: #f2f3f5; color: #8a9099; }
+  .acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
+  .acts .meta { margin: 0 2px 0 0; }
+  .detail { grid-column: 2 / -1; display: none; padding: 4px 0 6px; cursor: default; }
+  .job.open .detail { display: block; }
+  .timeline { display: flex; gap: 0; margin: 8px 0 10px; }
+  .step { flex: 1; font-size: 12px; color: #9aa0a9; position: relative; padding-top: 14px; }
+  .step::before { content: ""; position: absolute; top: 4px; left: 0; right: 0; height: 2px; background: var(--line); }
+  .step::after { content: ""; position: absolute; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #cfd3d9; }
+  .step.done { color: var(--ink); } .step.done::before { background: var(--navy); } .step.done::after { background: var(--navy); border-color: var(--navy); }
+  .step.now { color: var(--violet); font-weight: 600; } .step.now::after { border-color: var(--violet); background: var(--violet-soft); }
+  .kv { font-size: 13px; color: #3d4450; margin: 3px 0; }
+  .kv span { color: var(--muted); display: inline-block; width: 70px; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+
+  /* recruiters */
+  .recgrid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; }
+  .card p { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
+  .card textarea { width: 100%; height: 150px; font-size: 13px; resize: vertical; }
+  .post { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+  .post .top { display: flex; gap: 10px; align-items: baseline; }
+  .post .who { font-weight: 650; }
+  .post .who a { color: inherit; text-decoration: none; } .post .who a:hover { text-decoration: underline; }
+  .post .age { color: var(--muted); font-size: 12px; }
+  .post .txt { white-space: pre-wrap; color: #333a45; font-size: 13px; margin: 8px 0; max-height: 84px; overflow: hidden; position: relative; }
+  .post .txt.full { max-height: none; }
+  .post .txt:not(.full)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: linear-gradient(transparent, #fff); }
+  .emails { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .em { font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .em.sel { border-color: var(--navy); background: var(--navy-soft); color: var(--navy); }
+  .apnow { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #cfe5d6; border-radius: 10px; padding: 10px 12px; height: 62px; box-sizing: border-box; }
+  .apnow > div > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .apnow > div { flex: 1; min-width: 0; }
+  .apsteps { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 11.5px; color: #1d7a47; }
+  .aitbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .aitbl th { text-align: left; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+  .aitbl td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .aibar { height: 8px; border-radius: 99px; background: #eef0f4; overflow: hidden; min-width: 160px; }
+  .aibar > div { height: 100%; border-radius: 99px; }
+  .aitag { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+  .aptable td { padding: 5px 10px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .rbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel); }
+  .seg button { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; font-size: 12.5px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--navy-soft); color: var(--navy); font-weight: 650; }
+  .seg button .n { margin-left: 5px; font-size: 11px; opacity: .8; }
+  .rbar select { font-size: 12.5px; padding: 4px 8px; }
+  .star { border: 0; background: none; cursor: pointer; font-size: 17px; line-height: 1; color: #b8bfca; padding: 0 2px; }
+  .star.on { color: #e7a500; }
+  .cat { font-size: 11.5px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; color: var(--muted); background: var(--panel); max-width: 160px; }
+  .reg { font-size: 11px; border-radius: 999px; padding: 2px 8px; background: var(--navy-soft); color: var(--navy); }
+  .reg.abroad { background: #e8f6ee; color: #1d7a47; }
+  .post.dim { opacity: .72; }
+  .rsearch { font-size: 12.5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; min-width: 190px; background: var(--panel); }
+  .apps { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+  .apps .chip { font-size: 11.5px; }
+  .rolelist { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; max-height: 340px; overflow: auto; }
+  .rolelist label { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 13.5px; }
+  .rolelist label.fit { border-color: #9cc3a8; background: #f2faf5; }
+  .rolelist label.done { opacity: .6; cursor: default; }
+  .rpform label { display: block; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .rpform input { display: block; width: 100%; margin-top: 4px; font-size: 13.5px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; }
+  .fname { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--navy-soft); color: var(--navy); border-radius: 8px; padding: 8px 10px; margin-top: 4px; line-height: 1.6; word-break: break-all; }
+  .rolelist .tag { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .running { display: inline-flex; align-items: center; gap: 8px; color: var(--violet); font-weight: 600; font-size: 13px; }
+  .spin { width: 12px; height: 12px; border: 2px solid var(--violet-soft); border-top-color: var(--violet); border-radius: 50%; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  /* activity */
+  .log { background: #0f1218; color: #cfd6e1; border-radius: var(--radius); padding: 14px 16px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 560px; overflow: auto; white-space: pre-wrap; }
+  .log .ok { color: #7ee2a8; } .log .warn { color: #f5c26b; } .log .bad { color: #ff8a80; }
+
+  /* live progress */
+  .pill { display: none; align-items: center; gap: 8px; min-width: 140px !important; background: var(--violet-soft); color: var(--violet); font-weight: 600; font-size: 12.5px; border-radius: 999px; padding: 6px 12px; cursor: pointer; max-width: 300px; min-width: 0; flex-shrink: 1; }
+  .pill span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill.show { display: inline-flex; }
+  .overlay { position: fixed; inset: 0; background: rgba(15, 18, 24, .38); display: none; align-items: center; justify-content: center; z-index: 30; }
+  .overlay.show { display: flex; }
+  .dlg { background: #fff; border-radius: 14px; width: min(560px, 92vw); max-height: 86vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .dlg header { position: static; padding: 18px 22px 12px; border-bottom: 1px solid var(--line); background: #fff; border-radius: 14px 14px 0 0; }
+  .dlg h2 { margin: 0; font-size: 16px; } .dlg .sub2 { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .dlg .body { padding: 14px 22px 6px; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 7px 0; align-items: start; }
+  .steps .ic { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #d4d8de; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .steps li.done .ic { background: var(--green); border-color: var(--green); }
+  .steps li.active .ic { border-color: var(--violet-soft); border-top-color: var(--violet); animation: s .8s linear infinite; }
+  .steps li.err .ic { background: var(--red); border-color: var(--red); }
+  .steps li .lbl { font-weight: 600; font-size: 13.5px; color: #9aa0a9; }
+  .steps li.done .lbl { color: var(--ink); font-weight: 500; } .steps li.active .lbl, .steps li.err .lbl { color: var(--ink); }
+  .steps li .now { font-size: 12.5px; color: var(--violet); margin-top: 2px; }
+  .steps li.err .now { color: var(--red); }
+  .wait { background: #f6f7f9; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #4b5260; margin: 10px 0 4px; }
+  .result { background: var(--green-soft); color: #0f5132; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 10px 0 4px; }
+  .result.err { background: var(--red-soft); color: var(--red); }
+  .dlg footer { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 22px 18px; flex-wrap: wrap; }
+  .evlog { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .evlog div { padding: 2px 0; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #14171f; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 500; opacity: 0; transition: all .2s; pointer-events: none; max-width: 640px; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--red); }
+  @media (max-width: 1100px) { .pipe { grid-template-columns: repeat(3, 1fr); } .cols { display: none; } .job { grid-template-columns: 48px 1fr; } .job > .cell, .job > .chipcell, .job > .acts { grid-column: 2; justify-content: flex-start; } .recgrid { grid-template-columns: 1fr; } .linkbox input { width: 200px; } .stage:not(:last-child)::after { display: none; } }
+  .fnote { font-size: 12.5px; color: var(--muted); background: #fff8e6; border: 1px solid #f0dca8; border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; }
+  .fnote a { color: var(--blue, #1f4e9c); font-weight: 600; }
+  .aimeter { margin-left: 4px; font-size: 11.5px; padding: 2px 8px; line-height: 1.5; border-radius: 999px; border: 1px solid var(--line, #dfe3ea); background: #fff; cursor: pointer; white-space: nowrap; }
+  .aimeter.low { background: #fff4d6; border-color: #f0d18a; color: #8a6100; }
+  .aimeter.out { background: var(--red-soft, #fdecec); border-color: #f3b7b7; color: var(--red, #c0392b); }
+  .aibox { margin-top: 10px; font-size: 12.5px; background: #f6f8fb; border: 1px solid var(--line, #dfe3ea); border-radius: 8px; padding: 8px 10px; }
+  .aibox div { display: flex; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><i></i>Job Agent</div>
+    <div class="health" title="Docker · n8n · Resume renderer · Browser helper">
+      <span style="white-space:nowrap"><span class="dot" id="h-docker" title="Docker"></span><span class="dot" id="h-n8n" title="n8n"></span><span class="dot" id="h-renderer" title="Resume renderer"></span><span class="dot on" id="h-helper" title="Browser helper"></span><span id="h-sum">Checking…</span></span>
+      <span id="h-queue"></span>
+      <button class="aimeter" id="aimeter" title="Free AI tokens (Groq, rolling 24 h). Click for details." hidden></button>
+    </div>
+    <button class="sm" id="startbtn" hidden>Start everything</button>
+    <span id="sysmsg" class="meta"></span>
+    <div class="spacer"></div>
+    <div class="pill" id="pill"><span class="spin"></span><span class="t" id="pilltext"></span></div>
+    <form class="linkbox" id="linkform">
+      <input type="text" id="linkurl" placeholder="Paste a job link…">
+      <button type="submit">Apply to link</button>
+    </form>
+    <button id="apbtn" title="Applies and sends by itself, without your review">Auto-pilot: Off</button>
+    <button id="nkbtn" title="Applies with the resume already on your Naukri profile, one job at a time">Naukri 1-click all</button>
+    <button class="primary" id="huntbtn">Find jobs now</button>
+  </div>
+</header>
+
+<main>
+  <div class="pipe" id="pipe"></div>
+  <div id="apbar" class="card" style="display:none;margin:-4px 0 12px;padding:10px 14px;border-color:#9cc3a8;background:#f2faf5"></div>
+  <div id="nkbar" class="card" style="display:none;margin:-4px 0 12px;padding:10px 14px"></div>
+
+  <div class="tabs">
+    <div class="tab sel" data-tab="jobs">Jobs<span class="c" id="c-jobs">0</span></div>
+    <div class="tab" data-tab="rec">Recruiter emails<span class="c" id="c-rec">0</span></div>
+    <div class="tab" data-tab="act">Activity</div>
+    <div class="tab" data-tab="ai">AI usage</div>
+  </div>
+
+  <section id="tab-jobs">
+    <div class="tools">
+      <input type="text" id="q" placeholder="Search role, company, location…">
+      <span class="flabel">Sort by</span>
+      <select id="f-sort">
+        <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+        <option value="score">Best match score</option><option value="chance">Best shortlist chance</option>
+        <option value="company">Company A–Z</option><option value="role">Role A–Z</option>
+      </select>
+      <span class="flabel">then by</span>
+      <select id="f-sort2">
+        <option value="">—</option><option value="score">Best match score</option><option value="chance">Best shortlist chance</option>
+        <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+        <option value="company">Company A–Z</option><option value="role">Role A–Z</option><option value="loc">Location A–Z</option>
+      </select>
+      <span class="flabel">then by</span>
+      <select id="f-sort3">
+        <option value="">—</option><option value="score">Best match score</option><option value="chance">Best shortlist chance</option>
+        <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+        <option value="company">Company A–Z</option><option value="role">Role A–Z</option><option value="loc">Location A–Z</option>
+      </select>
+      <div class="spacer"></div>
+      <span class="hint" id="updated"></span>
+      <button class="sm" id="regoogle" title="Open n8n's Google login pages (Sheets, Gmail, Docs, Drive) in your browser so you can sign in to all of them at once">🔑 Reconnect Google</button>
+      <button class="sm" id="refresh" title="Reload the job list now, including any roles found since the page opened">↻ Refresh list</button>
+    </div>
+    <div class="tools filters">
+      <span class="flabel">Score</span>
+      <select id="f-score"><option value="">Any</option><option value="90">90+</option><option value="80">80+</option><option value="70">70+</option><option value="55">55+</option></select>
+      <span class="flabel">Source</span>
+      <select id="f-source"><option value="">All</option></select>
+      <span class="flabel">Apply via</span>
+      <select id="f-type"><option value="">All</option></select>
+      <span class="flabel">Location</span>
+      <select id="f-loc"><option value="">All</option></select>
+      <span class="flabel">Found</span>
+      <select id="f-age"><option value="">Any time</option><option value="1">Last 24 h</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select>
+      <button class="ghost sm" id="f-reset">Reset filters</button>
+    </div>
+    <div class="tools" style="margin-top:-4px"><span class="hint" id="filterhint"></span></div>
+    <div class="list"><div class="cols" id="cols"></div><div id="jobs"><div class="empty">Loading your jobs…</div></div></div>
+  </section>
+
+  <section id="tab-rec" hidden>
+    <div class="recgrid">
+      <div>
+        <div class="card">
+          <h3>Find fresh recruiter posts</h3>
+          <p>Searches LinkedIn posts from the last 24 hours, newest first, in your Job Agent window and keeps the ones that share an email address. One search per line; put the role in quotes and only posts that mention it are kept.</p>
+          <textarea id="queries"></textarea>
+          <label style="display:block;margin-top:10px;font-size:12px;color:var(--muted)">Which roles to keep
+            <select id="region" style="font-size:12.5px;width:100%;margin-top:4px"><option value="all">India + Gulf + abroad with relocation</option><option value="india_gulf">India + Gulf</option><option value="reloc">India + abroad with relocation</option><option value="india">India only</option><option value="any">Anywhere</option></select></label>
+          <label style="display:flex;gap:5px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)"><input type="checkbox" id="remote">Also keep remote jobs (in India, or worldwide when open to India)</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+            <button class="primary" id="postsbtn">Search posts</button>
+            <button id="pausebtn">Pause searching</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted)">
+            <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="autoposts">Refresh automatically every hour (8 AM–10 PM)</label>
+          </div>
+          <div class="meta" id="autoinfo" style="margin-top:4px"></div>
+          <div id="poststate" style="margin-top:8px"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>How drafting works</h3>
+          <p style="margin:0">"Tailor + draft" scores the post as a job, builds a resume for it with your usual checks, writes a short note, and puts it in Gmail Drafts with the resume attached. You review and press Send.</p>
+        </div>
+      </div>
+      <div>
+        <div class="rbar">
+          <div class="seg" id="rview"></div>
+          <select id="rcat"></select>
+          <input class="rsearch" id="rq" autocomplete="off" placeholder="Search name, company, role, email…">
+          <select id="rsort"><option value="new">Newest found</option><option value="fresh">Freshest post</option><option value="old">Oldest found</option><option value="star">Starred first</option><option value="name">Name A–Z</option></select>
+          <select id="rreg"><option value="">All locations</option><option value="India">India</option><option value="Gulf">Gulf (UAE, Saudi, Qatar, Kuwait, Oman, Bahrain)</option><option value="Abroad + relocation">Abroad + relocation</option><option value="Abroad, no sponsorship">Abroad, no sponsorship</option><option value="__remote">Remote (India or worldwide)</option><option value="Remote (worldwide)">Remote, worldwide</option></select>
+          <div class="spacer"></div><span class="meta" id="rdb">Saved in your local database</span>
+        </div>
+        <div id="posts"><div class="empty">No recruiter posts yet. Run a search.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-ai" hidden>
+    <div class="card" style="padding:16px 18px">
+      <div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">AI models and tokens</h3><div class="spacer"></div>
+        <span class="meta" id="ai-when"></span><button class="sm" id="ai-refresh">Refresh</button></div>
+      <p class="meta" style="margin:6px 0 14px">Groq models (top) have a token allowance per rolling 24 hours: tokens used now free up 24 hours later. A tailored resume uses about 20,000–25,000 tokens; an email about 2,000. The Gemini and NVIDIA models below count requests per day instead, and take over automatically when Groq runs low.</p>
+      <div id="ai-body"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+  <section id="tab-act" hidden>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="appick"><div class="dlg" role="dialog" aria-modal="true" style="max-width:500px">
+  <header><h2 id="ap-title">Turn on auto-pilot</h2><div class="sub2">Between 9 AM and 8 PM it works by itself, without your review. What should it handle?</div></header>
+  <div class="body"><div class="rolelist">
+    <label><input type="checkbox" id="ap-email"><div><b>Recruiter emails</b><div class="meta">Tailors a resume and <b>sends</b> the email for every fresh recruiter post matching your search roles (any fit score). Follows the post's subject/detail instructions. You're CC'd.</div></div></label>
+    <label><input type="checkbox" id="ap-naukri"><div><b>Naukri one-click</b><div class="meta">Clicks Apply on Naukri one-click jobs scoring 75+, with your Naukri profile resume. Company-site jobs are left for you.</div></div></label>
+  </div><div class="meta" style="margin-top:8px">Sent emails and applications can't be undone. You get a summary email each evening.</div></div>
+  <footer style="display:flex;gap:8px;justify-content:flex-end"><button id="ap-cancel">Cancel</button><button class="primary" id="ap-go">Turn on</button></footer>
+</div></div>
+<div class="overlay" id="rolepick"><div class="dlg" role="dialog" aria-modal="true" style="max-width:520px">
+  <header><h2 id="rp-title">Check before drafting</h2><div class="sub2" id="rp-sub"></div></header>
+  <div class="body">
+    <div class="rolelist" id="rp-list"></div>
+    <div class="rpform">
+      <label id="rp-rolewrap">Role<input id="rp-role" type="text"></label>
+      <label>Company <span class="meta">(from the post; leave empty if it isn't named)</span><input id="rp-co" type="text" placeholder="Not named in the post"></label>
+      <div class="meta" style="margin-top:8px">PDF name</div>
+      <div id="rp-names" class="fname"></div>
+    </div>
+  </div>
+  <footer style="display:flex;gap:8px;justify-content:flex-end"><button id="rp-cancel">Cancel</button><button class="primary" id="rp-go" disabled>Tailor + draft</button></footer>
+</div></div>
+<div class="overlay" id="overlay"><div class="dlg" role="dialog" aria-modal="true">
+  <header><h2 id="dlg-title"></h2><div class="sub2" id="dlg-sub"></div></header>
+  <div class="body"><ul class="steps" id="dlg-steps"></ul><div id="dlg-note"></div><div class="evlog" id="dlg-log"></div></div>
+  <footer id="dlg-foot"></footer>
+</div></div>
+
+<script>
+const KEY = "__HUNT_KEY__";
+const $ = s => document.querySelector(s);
+// re-render only what changed: keeps spinners smooth and expanded posts open between refreshes
+const EXPANDED = new Set();
+for (const sel of ["#pipe", "#jobs", "#posts", "#rview", "#rcat", "#poststate", "#cols", "#log", "#dlg-steps", "#dlg-note", "#dlg-log", "#dlg-foot"]) {
+  const el = document.querySelector(sel);
+  if (el) Object.defineProperty(el, "html", { set(v) { if (this._h !== v) { this.innerHTML = v; this._h = v; } } });
+}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let JOBS = [], ALLJOBS = [], STATE = { recruiters: [], meta: {} }, FILTER = "decide", SORT = "newest", OPEN = new Set(), PICK = {};
+
+const STAGES = [
+  { k: "decide", t: "To decide", d: "Apply, Later or Skip" },
+  { k: "later", t: "Later", d: "kept to apply later" },
+  { k: "working", t: "Applying", d: "resume → form" },
+  { k: "review", t: "Your turn", d: "click Submit / Send" },
+  { k: "applied", t: "Applied", d: "in your tracker" },
+  { k: "passed", t: "Passed", d: "below bar / skipped" },
+];
+const stageOf = s => ({
+  "Applied": "applied", "Ready for review": "review", "Needs you": "review",
+  "Applying": "working", "Filling form": "working", "From your link": "working", "Recruiter post": "decide",
+  "Sent": "decide", "Match": "decide", "Saved for later": "later",
+  "Below bar": "passed", "Skipped": "passed", "Unscored": "passed",
+}[s] || "decide");
+// a job "in progress" for more than 15 minutes has stalled (e.g. a failed build): offer Apply again
+const minsAgo = t => { const d = new Date(String(t || "").replace(" ", "T")); return isNaN(d) ? 0 : (Date.now() - d) / 60000; };
+const stalled = j => ["Applying", "Filling form", "From your link"].includes(j.status) && minsAgo(j.updated) > 15;
+const label = { decide: "To decide", later: "Later", working: "Applying", review: "Your turn", applied: "Applied", passed: "Passed" };
+
+// a post's age NOW: LinkedIn's age when it was found ("4h", "2d", "1w", "3mo") plus the time since then
+function postAge(r) {
+  const m = String(r.age || "").match(/(\d+)\s*(mo|m|h|d|w|y)/i);
+  if (!m && !r.found) return "";
+  const unit = { m: 1 / 60, h: 1, d: 24, w: 168, mo: 720, y: 8760 };
+  const atFind = m ? Number(m[1]) * (unit[m[2].toLowerCase()] || 24) : 0;
+  const f = new Date(String(r.found || "").replace(" ", "T"));
+  const since = isNaN(f) ? 0 : Math.max(0, (Date.now() - f) / 3600e3);
+  const h = atFind + since;
+  if (h < 1) return "under 1h";
+  if (h < 24) return Math.floor(h) + "h";
+  const d = Math.floor(h / 24);
+  return d < 60 ? d + (d === 1 ? " day" : " days") : Math.floor(d / 30) + " months";
+}
+function toast(msg, err) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = "toast", 3800);
+}
+async function act(body) {
+  try {
+    const r = await fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "x-hunt-key": KEY }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (d.ok) { if (d.msg) toast(d.msg); } else toast(d.error || "Something went wrong", true);
+    return d;
+  } catch (e) { toast("The helper on your Mac isn't responding.", true); return { ok: false }; }
+}
+
+/* ---------- pipeline ---------- */
+function renderPipe() {
+  const n = {};
+  for (const j of JOBS) n[stageOf(j.status)] = (n[stageOf(j.status)] || 0) + 1;
+  const em = {};   // recruiter-email applications are counted on the Recruiter emails tab, shown here as a side note
+  for (const j of ALLJOBS) if (j.source === "Recruiter post") em[stageOf(j.status)] = (em[stageOf(j.status)] || 0) + 1;
+  const side = { working: em.working, review: em.review, applied: em.applied };
+  $("#pipe").html = STAGES.map(s => `<div class="stage ${s.k === "passed" ? "passed" : ""} ${FILTER === s.k ? "sel" : ""}" data-k="${s.k}">
+      <div class="t">${s.t}</div><div class="n">${n[s.k] || 0}</div><div class="d">${s.d}${side[s.k] ? ` · <span title="Recruiter-email applications, listed under Recruiter emails">+${side[s.k]} by email</span>` : ""}</div></div>`).join("");
+  document.querySelectorAll(".stage").forEach(el => el.onclick = () => { FILTER = FILTER === el.dataset.k ? "" : el.dataset.k; renderPipe(); renderJobs(); });
+}
+
+/* ---------- jobs ---------- */
+function timeline(j) {
+  const st = stageOf(j.status);
+  const email = j.applyType === "email";
+  const steps = ["Found", "Scored", "Resume tailored", email ? "Gmail draft" : "Form filled", email ? "Sent" : "Submitted"];
+  let reached = { passed: 2, decide: 2, later: 2, working: 2, review: 4, applied: 5 }[st];
+  if (st === "working" && j.status === "Filling form") reached = 3;
+  return `<div class="timeline">${steps.map((s, i) => `<div class="step ${i < reached ? "done" : ""} ${i === reached && st === "working" ? "now" : ""} ${i === 4 && st === "review" ? "now" : ""}">${s}</div>`).join("")}</div>`;
+}
+function actions(j) {
+  const st = stageOf(j.status), b = [];
+  if (st === "decide" || st === "later" || st === "passed") b.push(`<button class="sm primary" data-a="apply">Apply</button>`);
+  if (st === "decide") b.push(`<button class="sm" data-a="later">Later</button>`);
+  if (st === "decide" || st === "later") b.push(`<button class="sm" data-a="skip">Skip</button>`);
+  if (st === "passed" && j.status === "Skipped") b.push(`<button class="sm" data-a="undo">Undo skip</button>`);
+  if (st === "working") {
+    if (stalled(j)) b.push(`<span class="meta" style="margin-right:4px">stalled</span><button class="sm primary" data-a="apply">Retry</button><button class="sm" data-a="later">Later</button>`);
+    else b.push(`<span class="running" data-a="watch" style="cursor:pointer" title="${esc(liveStep(j.id))}"><span class="spin"></span>${esc((liveStep(j.id) || (j.status === "Filling form" ? "Filling the form…" : "Tailoring resume…")).slice(0, 34))}${(liveStep(j.id) || "").length > 34 ? "…" : ""}</span><button class="sm" data-a="watch">Watch</button>`);
+  }
+  if (st === "review") {
+    if (j.applyType === "email") b.push(`<a href="https://mail.google.com/mail/u/0/#drafts" target="_blank"><button class="sm">Open Gmail drafts</button></a>`);
+    else b.push(`<button class="sm" data-a="open">Show form</button>`);
+    b.push(`<button class="sm primary" data-a="applied">Mark applied</button><button class="sm" data-a="later">Later</button><button class="sm" data-a="skip">Skip</button>`);
+  }
+  b.push(`<a href="${esc(j.link)}" target="_blank" title="Open the posting"><button class="sm ghost">↗</button></a>`);
+  return b.join("");
+}
+const sourceOf = j => /recruiter/i.test(j.source) ? "Recruiter post" : /your link/i.test(j.source) ? "Your link" : /linkedin/i.test(j.source) ? "LinkedIn" : /naukri/i.test(j.source) ? "Naukri" : "Career sites";
+const typeOf = j => ({ "linkedin-easy": "Easy Apply", "linkedin-offsite": "Company site", "linkedin": "Company site",
+  "naukri": "Naukri 1-click", "naukri-external": "Company site", "email": "Email", "workday": "Workday" }[j.applyType] || "Company site");
+const CITIES = ["Bengaluru", "Hyderabad", "Delhi NCR", "Mumbai", "Pune", "Chennai", "Kolkata", "Remote", "Pan India"];
+const cityOf = j => { const l = String(j.location || "").toLowerCase();
+  if (/bengaluru|bangalore/.test(l)) return "Bengaluru"; if (/hyderabad/.test(l)) return "Hyderabad";
+  if (/delhi|ncr|gurgaon|gurugram|noida|faridabad|ghaziabad/.test(l)) return "Delhi NCR"; if (/mumbai/.test(l)) return "Mumbai";
+  if (/pune/.test(l)) return "Pune"; if (/chennai/.test(l)) return "Chennai"; if (/kolkata/.test(l)) return "Kolkata";
+  if (/remote|work from home|\bwfh\b/.test(l)) return "Remote"; if (/pan india|^india$|anywhere/.test(l)) return "Pan India"; return "Other"; };
+const F = (() => { try { return JSON.parse(localStorage.getItem("ja-f") || "{}"); } catch (e) { return {}; } })();
+const FIDS = { sort: "#f-sort", sort2: "#f-sort2", sort3: "#f-sort3", score: "#f-score", source: "#f-source", type: "#f-type", loc: "#f-loc", age: "#f-age" };
+function fillSelect(id, values) {
+  const el = $(id), cur = el.value || F[Object.keys(FIDS).find(k => FIDS[k] === id)] || "";
+  el.innerHTML = `<option value="">All</option>` + values.map(v => `<option ${v === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
+  el.value = values.includes(cur) ? cur : "";
+}
+function syncFilters() {
+  fillSelect("#f-source", [...new Set(JOBS.map(sourceOf))].sort());
+  fillSelect("#f-type", [...new Set(JOBS.map(typeOf))].sort());
+  fillSelect("#f-loc", [...CITIES, "Other"].filter(c => JOBS.some(j => cityOf(j) === c)));
+  for (const [k, id] of Object.entries(FIDS)) { if (k !== "source" && k !== "type" && k !== "loc" && F[k] != null) $(id).value = F[k]; $(id).classList.toggle("set", !!$(id).value && !k.startsWith("sort")); }
+}
+for (const [k, id] of Object.entries(FIDS)) $(id).onchange = () => { F[k] = $(id).value; try { localStorage.setItem("ja-f", JSON.stringify(F)); } catch (e) {} syncFilters(); renderJobs(); };
+$("#f-reset").onclick = () => { for (const k of Object.keys(FIDS)) { F[k] = k === "sort" ? "newest" : ""; $(FIDS[k]).value = F[k]; } $("#q").value = ""; try { localStorage.setItem("ja-f", JSON.stringify(F)); } catch (e) {} syncFilters(); renderJobs(); };
+const COLS = [["", ""], ["Role · Company", "role"], ["Location", ""], ["Source / via", ""], ["Status", ""], ["Updated", "newest"], ["Actions", ""]];
+function renderCols() {
+  const sort = $("#f-sort").value || "newest";
+  $("#cols").html = ["Score", ...COLS.slice(1).map(c => c[0])].map((t, i) => {
+    const key = i === 0 ? "score" : COLS[i][1];
+    return `<div class="${key ? "sortable" : ""} ${key && (sort === key || (key === "newest" && sort === "oldest")) ? "on" : ""}" ${key ? `data-sort="${key}"` : ""} style="${i === 6 ? "text-align:right" : ""}">${t}${key && sort === key ? " ↓" : key === "newest" && sort === "oldest" ? " ↑" : ""}</div>`;
+  }).join("");
+}
+$("#cols").onclick = e => { const c = e.target.closest("[data-sort]"); if (!c) return; let v = c.dataset.sort; const cur = $("#f-sort").value;
+  if (v === "newest" && cur === "newest") v = "oldest"; $("#f-sort").value = v; F.sort = v; try { localStorage.setItem("ja-f", JSON.stringify(F)); } catch (e) {} renderJobs(); };
+const ts = j => String(j.updated || j.found || "");
+function renderJobs() {
+  const q = $("#q").value.trim().toLowerCase(), f = { score: $("#f-score").value, source: $("#f-source").value, type: $("#f-type").value, loc: $("#f-loc").value, age: $("#f-age").value };
+  // skipped / below-bar jobs stay out of the list; click the PASSED tile to see them (and undo a skip)
+  let list = JOBS.filter(j => (FILTER ? stageOf(j.status) === FILTER : stageOf(j.status) !== "passed")
+    && (!q || `${j.role} ${j.company} ${j.location} ${j.source}`.toLowerCase().includes(q))
+    && (!f.score || (Number(j.score) || 0) >= Number(f.score))
+    && (!f.source || sourceOf(j) === f.source) && (!f.type || typeOf(j) === f.type) && (!f.loc || cityOf(j) === f.loc)
+    && (!f.age || minsAgo(j.found) <= Number(f.age) * 1440));
+  const sort = $("#f-sort").value || "newest", num = v => Number(v) || 0;
+  const cmp = { newest: (a, b) => ts(b).localeCompare(ts(a)), oldest: (a, b) => ts(a).localeCompare(ts(b)),
+    score: (a, b) => num(b.score) - num(a.score) || ts(b).localeCompare(ts(a)), chance: (a, b) => num(b.chance) - num(a.chance) || num(b.score) - num(a.score),
+    company: (a, b) => String(a.company).localeCompare(String(b.company)), role: (a, b) => String(a.role).localeCompare(String(b.role)),
+    loc: (a, b) => String(a.location || "").localeCompare(String(b.location || "")) };
+  // up to three sort levels: the second and third only decide between rows the first one ties
+  const keys = [sort, $("#f-sort2").value, $("#f-sort3").value].filter((k, i, arr) => k && cmp[k] && arr.indexOf(k) === i);
+  list = list.slice().sort((a, b) => { for (const k of keys) { const r = cmp[k](a, b); if (r) return r; } return String(a.id).localeCompare(String(b.id)); });   // stable: rows don't swap places between refreshes
+  renderCols();
+  $("#c-jobs").textContent = JOBS.length;
+  const active = Object.values(f).filter(Boolean).length + (q ? 1 : 0);
+  const hidden = FILTER ? 0 : JOBS.filter(j => stageOf(j.status) === "passed").length;
+  $("#filterhint").textContent = `Showing ${list.length} of ${JOBS.length} jobs` + (hidden ? ` · ${hidden} skipped hidden (click Passed to see them)` : "") + (FILTER ? ` · stage: ${label[FILTER]} (click it again to clear)` : "") + (active ? ` · ${active} filter${active > 1 ? "s" : ""} on` : "");
+  if (!list.length) { $("#jobs").html = `<div class="empty">${!JOBS.length ? "No jobs yet. Press “Find jobs now”." : FILTER === "decide" ? "Nothing waiting for a decision. Press “Find jobs now” for new matches." : "Nothing here."}</div>`; return; }
+  $("#jobs").html = list.slice(0, 400).map(j => {
+    const sc = Number(j.score), cls = j.score === "" ? "" : sc >= 70 ? "hi" : sc >= 55 ? "mid" : "lo", st = stageOf(j.status);
+    const co = /^(unknown|n\/a|)$/i.test(String(j.company || "").trim()) ? (j.recruiter ? "via " + j.recruiter : "Company not named") : j.company;
+    const when = ts(j), d = when ? new Date(when.replace(" ", "T")) : null;
+    return `<div class="job ${OPEN.has(j.id) ? "open" : ""}" data-id="${esc(j.id)}">
+      <div class="score ${cls}">${j.score === "" ? "–" : sc}</div>
+      <div style="min-width:0"><div class="role">${esc(j.role)}</div>
+        <div class="meta"><b>${esc(co)}</b>${j.chance !== "" && j.chance != null ? ` · ~${esc(j.chance)}% shortlist chance` : ""}</div></div>
+      <div class="cell" title="${esc(j.location)}">${esc(j.location || "—")}</div>
+      <div class="cell"><div style="white-space:nowrap">${esc(sourceOf(j))}</div><div class="sub" style="white-space:nowrap">${esc(typeOf(j))}</div></div>
+      <div class="chipcell"><span class="chip ${st}">${esc(j.status || label[st])}</span></div>
+      <div class="cell sub">${d && !isNaN(d) ? d.toLocaleDateString([], { day: "numeric", month: "short" }) + "<br>" + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}</div>
+      <div class="acts">${actions(j)}</div>
+      <div class="detail">${timeline(j)}
+        ${j.note ? `<div class="kv"><span>Why</span>${esc(j.note)}</div>` : ""}
+        ${j.gaps ? `<div class="kv"><span>Gaps</span>${esc(j.gaps)}</div>` : ""}
+        ${j.email ? `<div class="kv"><span>Email</span>${esc(j.recruiter ? j.recruiter + " · " : "")}${esc(j.email)}</div>` : ""}
+        ${(() => { const m = (STATE.meta || {})[j.id] || {}; let h = "";
+          if (m.pdf) h += `<div class="kv"><span>Resume</span><a href="/files/${encodeURIComponent(m.pdf)}" target="_blank">${esc(m.pdf)}</a>${m.ats !== "" && m.ats != null ? ` · ATS ${esc(m.ats)}%` : ""}</div>`;
+          if (m.note) h += `<div class="kv"><span>Agent</span>${esc(m.note)}</div>`;
+          if (m.unanswered && m.unanswered.length) h += `<div class="kv"><span>For you</span>${m.unanswered.map(esc).join(" · ")}</div>`;
+          return h; })()}
+        <div class="kv"><span>Type</span>${esc(j.applyType || "")}</div></div></div>`;
+  }).join("");
+}
+$("#jobs").onclick = async e => {
+  const row = e.target.closest(".job"); if (!row) return;
+  const j = JOBS.find(x => x.id === row.dataset.id);
+  const btn = e.target.closest("[data-a]");
+  if (!btn) { if (!e.target.closest("a")) { OPEN.has(j.id) ? OPEN.delete(j.id) : OPEN.add(j.id); row.classList.toggle("open"); } return; }
+  e.stopPropagation();
+  const a = btn.dataset.a;
+  if (a === "watch") return openDialog(j.id);
+  btn.disabled = true;
+  if (a === "open") await act({ action: "open", url: j.link });
+  else {
+    const d = await act({ action: a, id: j.id, company: j.company, role: j.role, link: j.link, applyType: j.applyType });
+    if (d.ok && a === "apply") openDialog(j.id);
+    if (d.ok) { j.status = { apply: "Applying", skip: "Skipped", applied: "Applied", later: "Saved for later", undo: "Sent" }[a] || j.status; j.updated = new Date().toISOString().slice(0, 16).replace("T", " "); renderPipe(); renderJobs(); setTimeout(() => loadJobs(true), 5000); }
+  }
+  btn.disabled = false;
+};
+
+/* ---------- recruiters ---------- */
+const DEFAULT_Q = ['"product manager" hiring email', '"product owner" hiring email', '"program manager" hiring email', '"business analyst" hiring email', '"associate product manager" hiring'].join("\n");
+$("#queries").value = (() => { try { return localStorage.getItem("ja-queries2") || DEFAULT_Q; } catch (e) { return DEFAULT_Q; } })();
+$("#queries").oninput = () => { try { localStorage.setItem("ja-queries2", $("#queries").value); } catch (e) {} };
+function renderAuto() {
+  syncRegion();
+  const c = STATE.posts_auto; if (!c) return;
+  const box = $("#autoposts"); if (document.activeElement !== box) box.checked = !!c.enabled;
+  const last = c.last_run ? new Date(c.last_run * 1000) : null, t = d => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  let next = last ? new Date((c.last_run + 3600) * 1000) : new Date();
+  if (next.getHours() >= 22 || next.getHours() < 8) { next = new Date(next); if (next.getHours() >= 22) next.setDate(next.getDate() + 1); next.setHours(8, 0, 0, 0); }
+  $("#autoinfo").textContent = c.enabled ? `${last ? "Last search " + t(last) + " · " : ""}next around ${t(next < new Date() ? new Date(Date.now() + 60000) : next)}` : c.paused ? "Searching is paused. Press Resume searching to start again." : "Hourly search is off.";
+}
+let REGION_SET = false;   // the dropdown shows what the agent actually uses (saved on the Mac), not just this browser's last pick
+function syncRegion() {
+  const c = STATE.posts_auto; if (!c || REGION_SET) return;
+  REGION_SET = true;
+  $("#remote").checked = c.remote !== false;
+  $("#region").value = c.region || (!c.india_only ? "any" : c.gulf && c.reloc ? "all" : c.gulf ? "india_gulf" : c.reloc ? "reloc" : "india");
+}
+$("#remote").onchange = async () => { const d = await act({ action: "posts_remote", remote: $("#remote").checked }); if (d && d.msg) toast(d.msg);
+  STATE.posts_auto = Object.assign({}, STATE.posts_auto, { remote: $("#remote").checked }); };
+$("#region").onchange = async () => { const d = await act({ action: "posts_region", region: $("#region").value }); if (d && d.msg) toast(d.msg);
+  STATE.posts_auto = Object.assign({}, STATE.posts_auto, { region: $("#region").value }); };
+let RVIEW = "new", RCAT = "", RREG = "";
+try { const v = JSON.parse(localStorage.getItem("ja-rview") || "{}"); RVIEW = v.view || "new"; RCAT = v.cat || ""; RREG = v.reg || ""; } catch (e) {}
+const saveRV = () => { try { localStorage.setItem("ja-rview", JSON.stringify({ view: RVIEW, cat: RCAT, reg: RREG })); } catch (e) {} };
+const recStage = r => {
+  if (r.status === "dismissed") return "dismissed";
+  const job = r.job_id && !(r.apps && Object.keys(r.apps).length) ? ALLJOBS.find(j => j.id === r.job_id) : null;
+  if (r.status === "applied" || (job && stageOf(job.status) === "applied")) return "applied";
+  if (r.status === "failed") return "failed";
+  if (r.status === "scheduled") return "scheduled";
+  if (["tailoring", "draft"].includes(r.status)) return "draft";
+  return "new";
+};
+const RVIEWS = [["new", "New"], ["draft", "Drafts"], ["scheduled", "Scheduled"], ["applied", "Applied"], ["failed", "Failed"], ["starred", "★ Starred"], ["dismissed", "Dismissed"], ["all", "All"]];
+const inView = (r, v) => v === "all" ? true : v === "starred" ? !!r.starred : recStage(r) === v;
+let RQ = "", RSORT = "new";
+try { RSORT = localStorage.getItem("ja-rsort") || "new"; } catch (e) {}
+const ageMin = a => { const m = String(a || "").match(/(\d+)\s*(m|h|d|w|mo|y)/i); if (!m) return 1e9; return +m[1] * ({ m: 1, h: 60, d: 1440, w: 10080, mo: 43200, y: 525600 }[m[2].toLowerCase()] || 1e6); };
+const RSORTS = {
+  new: (a, b) => String(b.found || "").localeCompare(String(a.found || "")),
+  old: (a, b) => String(a.found || "").localeCompare(String(b.found || "")),
+  fresh: (a, b) => { const k = r => ageMin(r.age) - (Date.parse(String(r.found || "").replace(" ", "T")) || 0) / 6e4; return k(a) - k(b); },
+  star: (a, b) => (!!b.starred - !!a.starred) || String(b.found || "").localeCompare(String(a.found || "")),
+  name: (a, b) => String(a.name || "~").localeCompare(String(b.name || "~")),
+};
+$("#rq").oninput = () => { RQ = $("#rq").value.trim().toLowerCase(); renderPosts(); };
+$("#rsort").value = RSORT;
+$("#rsort").onchange = () => { RSORT = $("#rsort").value; try { localStorage.setItem("ja-rsort", RSORT); } catch (e) {} renderPosts(); };
+$("#pausebtn").onclick = async () => {
+  const paused = !!(STATE.posts_auto || {}).paused;
+  const d = await act({ action: paused ? "posts_resume" : "posts_pause" });
+  if (d.ok) { STATE.posts_auto = Object.assign({}, STATE.posts_auto, { paused: !paused, enabled: paused }); renderPosts(); if (paused) openDialog("posts"); }
+};
+$("#posts").addEventListener("click", e => { if (e.target.id !== "rclear") return; e.preventDefault(); RQ = ""; RCAT = ""; RREG = ""; $("#rq").value = ""; saveRV(); renderPosts(); });
+$("#rview").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; RVIEW = b.dataset.v; saveRV(); renderPosts(); };
+$("#rcat").onchange = () => { RCAT = $("#rcat").value; saveRV(); renderPosts(); };
+$("#rreg").onchange = () => { RREG = $("#rreg").value; saveRV(); renderPosts(); };
+$("#autoposts").onchange = () => act({ action: "posts_auto", enabled: $("#autoposts").checked });
+function renderPosts() {
+  renderAuto();
+  const all = STATE.recruiters || [];
+  $("#c-rec").textContent = all.filter(r => recStage(r) === "new").length;
+  $("#c-rec").title = "New recruiter posts (not yet applied or dismissed)";
+  const cats = [...new Set(all.map(r => r.category).filter(Boolean))].sort();
+  if (RCAT && !cats.includes(RCAT)) RCAT = "";
+  $("#rcat").html = `<option value="">All categories</option>` + cats.map(c => `<option ${c === RCAT ? "selected" : ""}>${esc(c)}</option>`).join("");
+  $("#rreg").value = RREG;
+  const base = all.filter(r => (!RCAT || r.category === RCAT) && (!RREG || (RREG === "__remote" ? !!r.remote || r.region === "Remote (worldwide)" : r.region === RREG)) &&
+    (!RQ || [r.name, r.headline, r.role, r.category, r.text, ...(r.emails || []), ...Object.keys(r.apps || {})].join(" ").toLowerCase().includes(RQ)));
+  $("#rview").html = RVIEWS.map(([v, l]) => `<button data-v="${v}" class="${v === RVIEW ? "on" : ""}">${l}<span class="n">${base.filter(r => inView(r, v)).length}</span></button>`).join("");
+  const srt = RSORTS[RSORT] || RSORTS.new;
+  const recs = base.filter(r => inView(r, RVIEW)).sort((a, b) => srt(a, b) || String(a.key || "").localeCompare(String(b.key || "")));
+  const pa = STATE.posts_auto || {};
+  $("#pausebtn").textContent = pa.paused ? "Resume searching" : "Pause searching";
+  $("#pausebtn").className = pa.paused ? "primary" : "";
+  $("#postsbtn").hidden = !!pa.paused;
+  const p = STATE.posts || {};
+  $("#poststate").html = p.posts_running ? `<span class="running"><span class="spin"></span>${esc(p.posts_msg)}</span>` : `<span class="meta">${esc(p.posts_msg || "")}</span>`;
+  $("#postsbtn").disabled = !!p.posts_running;
+  const fl = [RQ ? `search “${esc($("#rq").value.trim())}”` : "", RCAT ? `category ${esc(RCAT)}` : "", RREG ? esc(RREG) : ""].filter(Boolean);
+  const FN = fl.length ? `<div class="fnote">Filtered by ${fl.join(", ")}: counts above are for the ${base.length} of ${all.length} posts that match. <a href="#" id="rclear">Clear filters</a></div>` : "";
+  if (!recs.length) { $("#posts").html = FN + `<div class="empty">${!all.length ? "No recruiter posts yet. Run a search." : fl.length ? "No matching posts in this view." : "Nothing in this view."}</div>`; return; }
+  $("#posts").html = FN + recs.map(r => {
+    const job = r.job_id ? ALLJOBS.find(j => j.id === r.job_id) : null;
+    const pick = PICK[r.key] || r.email_used || r.emails[0];
+    let status = "";
+    if (r.status === "tailoring") status = job && stageOf(job.status) === "review" ? `<span class="chip review">Draft in Gmail</span>` : job && stageOf(job.status) === "applied" ? `<span class="chip applied">Sent</span>` : `<span class="running"><span class="spin"></span>Tailoring resume</span>`;
+    if (r.status === "draft") status = `<span class="chip review">Draft in Gmail</span>`;
+    if (recStage(r) === "applied") status = `<span class="chip applied">Applied</span>`;
+    const apps = Object.entries(r.apps || {});
+    const ST = { applied: ["applied", "Applied"], draft: ["review", "Draft in Gmail"], scheduled: ["review", "Scheduled in Gmail"], tailoring: ["", "Tailoring…"], failed: ["", "Failed"], new: ["", "Not started"] };
+    const appsHtml = apps.length ? `<div class="apps">${apps.map(([role, a]) => { const [c, t] = ST[a.state] || ST.tailoring; return `<span class="chip ${c}">${esc(role)} · ${t}</span>`; }).join("")}</div>` : "";
+    if (apps.length) status = recStage(r) === "applied" ? `<span class="chip applied">Applied (${apps.length})</span>` : `<span class="chip review">${apps.length} role${apps.length > 1 ? "s" : ""}</span>`;
+    if (r.status === "dismissed") status = `<span class="chip" ${r.auto_note ? `title="Dismissed automatically: ${esc(r.auto_note)}"` : ""}>${r.auto_note ? "Dismissed · " + esc(r.auto_note) : "Dismissed"}</span>`;
+    if (r.status === "scheduled") { const at = Object.values(r.apps || {}).map(a => a.at).find(Boolean); status = `<span class="chip review">Scheduled in Gmail${at ? " · " + esc(String(at).slice(5)) : ""}</span>`; }
+    if (r.status === "failed") status = `<span class="chip" style="background:var(--red-soft);color:var(--red)" title="${esc(r.fail_note || "")}">Failed${r.fail_note ? " · " + esc(String(r.fail_note).slice(0, 90)) : ""}</span>`;
+    const catOpts = [...new Set([...cats, r.category].filter(Boolean))].sort();
+    return `<div class="post ${r.status === "dismissed" ? "dim" : ""}" data-key="${esc(r.key)}">
+      <div class="top"><button class="star ${r.starred ? "on" : ""}" data-p="star" title="${r.starred ? "Unstar" : "Star"}">${r.starred ? "★" : "☆"}</button><div class="who">${r.profile ? `<a href="${esc(r.profile)}" target="_blank">${esc(r.name || "LinkedIn member")}</a>` : esc(r.name || "LinkedIn member")}</div>
+        <div class="age">${postAge(r) ? postAge(r) + " ago · " : ""}found ${esc((r.found || "").slice(5))}${r.role ? " · " + esc(r.role) : ""}</div><div class="spacer"></div>${r.ocr ? `<span class="reg" title="Roles or email were read from the post's image or PDF">From image</span>` : ""}${r.region ? `<span class="reg ${/abroad/i.test(r.region) ? "abroad" : ""}">${esc(r.region)}</span>` : ""}
+        <select class="cat" data-p="cat" title="Category">${catOpts.map(c => `<option ${c === r.category ? "selected" : ""}>${esc(c)}</option>`).join("")}${r.category ? "" : `<option selected value="">No category</option>`}<option value="__new">+ New category…</option></select>${status}</div>
+      ${r.headline ? `<div class="meta">${esc(r.headline)}</div>` : ""}
+      <div class="txt ${EXPANDED.has(r.key) ? "full" : ""}">${esc(r.text)}</div>
+      ${appsHtml}
+      <div class="emails">${r.emails.map(e => `<span class="em ${e === pick ? "sel" : ""}" data-e="${esc(e)}">${esc(e)}</span>`).join("")}</div>
+      <div style="display:flex;gap:6px">
+        ${r.status === "new" || r.status === "failed" ? `<button class="sm primary" data-p="draft">${r.status === "failed" ? "Try again: tailor + draft email" : "Tailor + draft email"}</button>` : apps.length && r.status !== "dismissed" ? `<button class="sm" data-p="draft">Apply to another role</button>` : ""}
+        <button class="sm" data-p="more">${EXPANDED.has(r.key) ? "Show less" : "Read full post"}</button>
+        <a href="${esc(r.link)}" target="_blank"><button class="sm ghost">${/recent-activity/.test(r.link) ? "Poster's recent posts ↗" : "Open post ↗"}</button></a>
+        <div class="spacer"></div>${r.status === "dismissed" ? `<button class="sm" data-p="restore">Restore</button>` : `<button class="sm ghost" data-p="dismiss">Dismiss</button>`}</div></div>`;
+  }).join("");
+}
+$("#posts").onclick = async e => {
+  const card = e.target.closest(".post"); if (!card) return;
+  const key = card.dataset.key, em = e.target.closest(".em");
+  if (em) { PICK[key] = em.dataset.e; renderPosts(); return; }
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  const rr = STATE.recruiters.find(x => x.key === key);
+  if (b.dataset.p === "star") { rr.starred = !rr.starred; renderPosts(); act({ action: "star_post", key, starred: rr.starred }); return; }
+  if (b.dataset.p === "restore") { rr.status = rr.prev_status || "new"; renderPosts(); act({ action: "restore_post", key }); return; }
+  if (b.dataset.p === "more") { EXPANDED.has(key) ? EXPANDED.delete(key) : EXPANDED.add(key); renderPosts(); return; }
+  b.disabled = true;
+  if (b.dataset.p === "dismiss") { rr.prev_status = rr.status; rr.status = "dismissed"; renderPosts(); await act({ action: "dismiss_post", key }); return; }
+  if (b.dataset.p === "draft") {
+    const r = rr, label = b.textContent;
+    b.disabled = true; b.textContent = "Reading post…";
+    const pr = await act({ action: "post_roles", key });
+    const roles = (pr.ok && pr.roles) || [], done = (pr.ok && pr.apps) || {};
+    const ok = await pickRoles(r, roles, done, (pr.ok && pr.company) || "");
+    if (!ok || !ok.roles.length) { b.disabled = false; b.textContent = label; return; }
+    b.textContent = "Scoring…";
+    let lastId = "";
+    for (const role of ok.roles) {
+      const d = await act({ action: "draft_post", key, email: PICK[key] || r.emails[0], role, company: ok.company, single: !ok.multi });
+      if (d.ok) { lastId = d.id; r.status = "tailoring"; if (ok.multi) { r.apps = Object.assign({}, r.apps, { [role]: { job_id: d.id, state: "tailoring" } }); } }
+    }
+    if (lastId) { await loadJobs(true); openDialog(lastId); } else { b.disabled = false; b.textContent = label; }
+  }
+};
+const TARGET_RE = /product (manager|owner)|business analyst|program(me)? manager|project manager|scrum master|customer success|engagement|implementation|consultant|delivery manager|product analyst|operations manager/i;
+function pickRoles(r, roles, done, company) {
+  return new Promise(res => {
+    const ov = $("#rolepick"), multi = roles.length >= 2;
+    const tc = x => String(x || "").replace(/\b\w/g, c => c.toUpperCase());
+    $("#rp-title").textContent = multi ? "This post lists several openings" : "Check before drafting";
+    $("#rp-sub").textContent = multi ? `${r.name || "The recruiter"} lists ${roles.length} openings. Pick the ones you want; each gets its own tailored resume and Gmail draft.`
+                                     : "Confirm the role and company. They name your resume PDF.";
+    $("#rp-list").style.display = multi ? "" : "none";
+    $("#rp-rolewrap").style.display = multi ? "none" : "";
+    $("#rp-role").value = multi ? "" : (roles[0] || tc(r.role) || "");
+    $("#rp-co").value = company || "";
+    $("#rp-list").innerHTML = roles.map((t, i) => {
+      const d = done[t], fit = TARGET_RE.test(t);
+      return `<label class="${d ? "done" : fit ? "fit" : ""}"><input type="checkbox" value="${i}" ${d ? "disabled" : ""}>${esc(t)}<span class="tag">${d ? "already " + (d.state === "applied" ? "applied" : "drafted") : fit ? "fits your targets" : ""}</span></label>`;
+    }).join("");
+    const go = $("#rp-go");
+    const chosen = () => multi ? [...$("#rp-list").querySelectorAll("input:checked")].map(x => roles[+x.value]) : [$("#rp-role").value.trim()].filter(Boolean);
+    const fn = role => { const co = $("#rp-co").value.trim().replace(/[\\/:*?"<>|]+/g, " "); return "Alex_Sample_Resume - " + (co ? co + " - " : "") + role.replace(/[\\/:*?"<>|]+/g, "-") + ".pdf"; };
+    const upd = () => {
+      const c = chosen(); go.disabled = !c.length;
+      go.textContent = c.length > 1 ? `Approve + draft ${c.length} emails` : "Approve + draft";
+      $("#rp-names").innerHTML = c.length ? c.map(x => esc(fn(x))).join("<br>") : `<span class="meta">Pick a role to see the name</span>`;
+    };
+    $("#rp-list").onchange = upd; $("#rp-role").oninput = upd; $("#rp-co").oninput = upd; upd();
+    const close = v => { ov.classList.remove("show"); res(v); };
+    $("#rp-cancel").onclick = () => close(null);
+    ov.onclick = e => { if (e.target === ov) close(null); };
+    go.onclick = () => close({ roles: chosen(), multi, company: $("#rp-co").value.trim() });
+    ov.classList.add("show");
+    setTimeout(() => (multi ? null : $("#rp-co")) && $("#rp-co").focus(), 50);
+  });
+}
+$("#posts").onchange = e => {
+  const sel = e.target.closest("select[data-p=cat]"); if (!sel) return;
+  const key = sel.closest(".post").dataset.key, rr = STATE.recruiters.find(x => x.key === key);
+  let v = sel.value;
+  if (v === "__new") { v = (prompt("New category name", "") || "").trim().slice(0, 40); if (!v) { $("#posts")._h = ""; renderPosts(); return; } }
+  rr.category = v; $("#posts")._h = ""; renderPosts(); act({ action: "category_post", key, category: v });
+};
+$("#postsbtn").onclick = async () => {
+  const queries = $("#queries").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!queries.length) return toast("Add at least one search phrase.", true);
+  const rg = $("#region").value;
+  const d = await act({ action: "posts", queries, limit: 50, india_only: rg !== "any", reloc: ["all", "reloc", "any"].includes(rg), gulf: ["all", "india_gulf", "any"].includes(rg), region: rg });
+  if (d.ok) { STATE.posts = { posts_running: true, posts_msg: "Starting…" }; renderPosts(); openDialog("posts"); }
+};
+
+/* ---------- activity ---------- */
+function renderLog() {
+  const lines = (STATE.log || []).slice().reverse();
+  $("#log").html = lines.map(l => {
+    const c = /problem|failed|error|Traceback|couldn't/i.test(l) ? "bad" : /ready|applied|attached|approved|new with/i.test(l) ? "ok" : /fixed|skipped|warn/i.test(l) ? "warn" : "";
+    return `<div class="${c}">${esc(l)}</div>`;
+  }).join("") || "No activity yet.";
+}
+
+/* ---------- live progress dialog ---------- */
+const FLOWS = {
+  form: [["read", "Check the job and your fit"], ["ats", "Pick the keywords ATS software scans for"], ["write", "Write your tailored resume"], ["check", "Verify every line against your real experience"], ["review", "Second AI reviews the resume"], ["pdf", "Create the PDF"], ["open", "Open the application"], ["fill", "Fill the form"], ["ready", "Your turn: review and click Submit"]],
+  email: [["read", "Read the recruiter's post and your fit"], ["ats", "Pick the keywords ATS software scans for"], ["write", "Write your tailored resume"], ["check", "Verify every line against your real experience"], ["review", "Second AI reviews the resume"], ["pdf", "Create the PDF"], ["draft", "Write the email and create the Gmail draft"], ["ready", "Your turn: review the draft and press Send"]],
+  email_auto: [["read", "Read the recruiter's post and your fit"], ["ats", "Pick the keywords ATS software scans for"], ["write", "Write your tailored resume"], ["check", "Verify every line against your real experience"], ["review", "Second AI reviews the resume"], ["pdf", "Create the PDF"], ["draft", "Write and send the email (auto-pilot)"], ["applied", "Sent · you're CC'd"]],
+  naukri_auto: [["read", "Check the job and your fit"], ["open", "Open the job on Naukri"], ["submit", "Click Apply on Naukri (auto-pilot)"], ["applied", "Applied"]],
+  naukri: [["read", "Check the job and your fit"], ["open", "Open the job on Naukri"], ["ready", "Your turn: click Apply on Naukri"]],
+  hunt: [["settings", "Load your settings"], ["alerts", "Check alert emails"], ["search", "Search LinkedIn, Naukri and career pages"], ["read", "Read the job descriptions"], ["score", "AI scores each job"], ["save", "Save the matches"], ["done", "Done"]],
+  posts: [["search", "Search fresh LinkedIn posts"], ["done", "Done"]],
+};
+const WAIT_HINT = { ats: 1, write: 1, check: 1, review: 1, pdf: 1 };
+let DLG = null, WAS_RUNNING = false;  // DLG: { id, opened }
+const jobById = id => ALLJOBS.find(j => j.id === id);
+function flowFor(id) {
+  if (id === "hunt" || id === "posts") return id;
+  const j = jobById(id) || {};
+  const P = (STATE.progress || {})[id], auto = P && (P.events || []).some(e => /auto-pilot/i.test(e.text || ""));
+  if (j.applyType === "email") return auto ? "email_auto" : "email";
+  if (j.applyType === "naukri") return auto ? "naukri_auto" : "naukri";
+  return "form";
+}
+const fmtDur = s => s < 60 ? `${Math.round(s)}s` : `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, "0")}s`;
+function openDialog(id) { DLG = { id, opened: Date.now() / 1000 }; $("#overlay").classList.add("show"); renderDialog(); poll(); }
+function closeDialog() { DLG = null; $("#overlay").classList.remove("show"); }
+$("#overlay").onclick = e => { if (e.target.id === "overlay") closeDialog(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && DLG) closeDialog(); });
+function renderDialog() {
+  if (!DLG) return;
+  const P = STATE.progress || {};
+  if (DLG.follow) {   // "Watch live" from auto-pilot: move on to whatever auto-pilot is working on now
+    const cur = (STATE.autopilot || {}).current;
+    const fin = P[DLG.id] && P[DLG.id].state !== "running";
+    if (cur && cur.id && cur.id !== DLG.id && cur.state === "running" && (fin || !P[DLG.id])) {
+      if (!DLG.doneAt) DLG.doneAt = Date.now();
+      if (Date.now() - DLG.doneAt > 4000) { DLG = { id: cur.id, opened: Date.now() / 1000, follow: true }; }
+    }
+  }
+  if (DLG.id === "pending" && !P.pending) {   // a pasted link got its job id
+    const c = Object.entries(P).filter(([k, v]) => v.started >= DLG.opened - 30 && k !== "hunt" && k !== "posts").sort((a, b) => b[1].started - a[1].started)[0];
+    if (c) DLG.id = c[0];
+  }
+  const id = DLG.id, p = P[id], j = jobById(id), flow = FLOWS[flowFor(id)];
+  $("#dlg-title").textContent = id === "hunt" ? "Finding new jobs" : id === "posts" ? "Finding recruiter posts" : j ? `${j.role}` : "Starting…";
+  const elapsed = p ? (p.state === "running" ? Date.now() / 1000 - p.started : p.updated - p.started) : 0;
+  $("#dlg-sub").textContent = (j ? `${/^unknown$/i.test(j.company || "") ? (j.recruiter ? "via " + j.recruiter : "") : j.company}${j.location ? " · " + j.location : ""} · ` : "") + (p ? (p.state === "running" ? `working for ${fmtDur(elapsed)}` : p.state === "done" ? `finished in ${fmtDur(elapsed)}` : "stopped") : "waiting to start…");
+  const ev = p ? p.events : [], last = ev[ev.length - 1];
+  const idxOf = k => flow.findIndex(f => f[0] === k);
+  let cur = last ? idxOf(last.key) : 0, maxReached = Math.max(0, ...ev.map(e => idxOf(e.key)));
+  if (cur < 0) cur = maxReached;
+  const st = p ? p.state : "running";
+  if (id === "hunt" && st === "running" && last && last.text !== "Starting the job search" && last.key !== "score") cur = Math.min(cur + 1, flow.length - 1);  // search events report finished steps
+  const reusedCV = ev.some(e => /Reused the resume/.test(e.text || "")), reusedNote = ev.some(e => /Reused the email/.test(e.text || ""));
+  $("#dlg-steps").html = flow.map(([k, lbl], i) => {
+    if (reusedCV && ["ats", "write", "check", "review", "pdf"].includes(k)) lbl += " · ♻️ reused, no AI";
+    if (reusedNote && k === "draft") lbl += " · ♻️ email reused";
+    let cls = i < cur ? "done" : i === cur ? (st === "done" ? "done" : st === "error" ? "err" : "active") : "";
+    if (st === "done" && i <= cur) cls = "done";
+    const icon = cls === "done" ? "✓" : cls === "err" ? "!" : "";
+    const now = i === cur && last && cls !== "" ? `<div class="now">${esc(last.text)}</div>` : "";
+    return `<li class="${cls}"><div class="ic">${icon}</div><div><div class="lbl">${esc(lbl)}</div>${now}</div></li>`;
+  }).join("");
+  let note = "";
+  if (st === "running" && last && WAIT_HINT[last.key]) note = `<div class="wait">Please wait while your resume is being created. This usually takes 2–4 minutes on the free AI. You can close this window; the agent keeps working and the job shows its progress in the list.</div>`;
+  else if (st === "running" && id === "hunt") note = `<div class="wait">A full search usually takes 5–10 minutes (the free AI scores one job at a time). You can close this window; new matches appear under To decide.</div>`;
+  else if (st === "running" && last && last.key === "fill") note = `<div class="wait">The form is being filled in the Job Agent window. Please don't click inside it until this says it's your turn.</div>`;
+  else if (st === "done" && last) note = `<div class="result">${esc(last.text)}</div>`;
+  else if (st === "error" && last) note = `<div class="result err">${esc(last.text)}</div>`;
+  if (st === "error" && p && p.resume_at) note += `<div class="wait">It resumes by itself at ${new Date(p.resume_at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, when the free AI limit resets. You can close this window, or press Resume now.</div>`;
+  if (last && /AI (limit|is busy)|free AI/i.test(last.text) && AIDATA) note += `<div class="aibox"><b>Free AI tokens right now (last 24 h)</b>${aiLines()}</div>`;
+  const m = (STATE.meta || {})[id] || {};
+  if (st === "done" && m.pdf) note += `<div class="wait">Resume: <a href="/files/${encodeURIComponent(m.pdf)}" target="_blank">${esc(m.pdf)}</a>${m.ats !== "" && m.ats != null ? ` · ATS ${esc(m.ats)}%` : ""}${(m.unanswered || []).length ? `<br>Fill these yourself: ${m.unanswered.map(esc).join(" · ")}` : ""}</div>`;
+  $("#dlg-note").html = note;
+  $("#dlg-log").html = ev.length > 1 ? "<b>What happened</b>" + ev.slice(-6).map(e => `<div>${new Date(e.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })} · ${esc(e.text)}</div>`).join("") : "";
+  const b = [];
+  if (st === "running") b.push(`<button class="primary" data-d="close">Keep working in the background</button>`);
+  else if (id === "hunt") b.push(`<button class="primary" data-d="seejobs">See new jobs</button>`);
+  else if (id === "posts") b.push(`<button class="primary" data-d="seeposts">See recruiter posts</button>`);
+  else if (st === "done" && last && last.key === "applied") b.push(`<button class="primary" data-d="close">Close</button>`);
+  else if (st === "done") {
+    if (j && j.applyType === "email") b.push(`<a href="https://mail.google.com/mail/u/0/#drafts" target="_blank"><button>Open Gmail drafts</button></a>`);
+    else if (j) b.push(`<button data-d="open">Show the form</button>`);
+    b.push(`<button class="primary" data-d="applied">I've applied</button><button data-d="later">Later</button><button data-d="skip">Skip</button>`);
+  } else if (st === "error" && last && /AI limit|AI is busy|free AI|rate limit/i.test(last.text)) {
+    b.push(`<button data-d="close">Close</button><button data-d="later">Later</button><button class="primary" data-d="resume">Resume now</button>`);
+  } else if (st === "error") { b.push(`<button data-d="close">Close</button><button data-d="later">Later</button><button class="primary" data-d="apply">Try again</button>`); }
+  $("#dlg-foot").html = b.join("");
+}
+$("#dlg-foot").onclick = async e => {
+  const btn = e.target.closest("button[data-d]"); if (!btn || !DLG) return;
+  const a = btn.dataset.d, j = jobById(DLG.id);
+  if (a === "close") return closeDialog();
+  if (a === "seejobs") { closeDialog(); FILTER = "decide"; loadJobs(true); return; }
+  if (a === "seeposts") { closeDialog(); document.querySelector('.tab[data-tab="rec"]').click(); return; }
+  if (a === "open") return act({ action: "open", url: j && j.link });
+  if (a === "resume") { btn.disabled = true; const d = await act({ action: "resume", id: DLG.id }); if (d && d.ok) setTimeout(() => openDialog(DLG.id), 800); btn.disabled = false; return; }
+  if (!j) return;
+  btn.disabled = true;
+  const d = await act({ action: a, id: j.id, company: j.company, role: j.role, link: j.link, applyType: j.applyType });
+  if (d.ok) {
+    j.status = { apply: "Applying", skip: "Skipped", applied: "Applied", later: "Saved for later" }[a] || j.status;
+    renderPipe(); renderJobs();
+    if (a === "apply") openDialog(j.id); else closeDialog();
+    setTimeout(() => loadJobs(true), 4000);
+  }
+  btn.disabled = false;
+};
+function renderPill() {
+  const P = STATE.progress || {};
+  const nowS = Date.now() / 1000;
+  const running = Object.entries(P).filter(([, v]) => v.state === "running" && nowS - (v.updated || 0) < 240 && (v.events || []).length).sort((a, b) => b[1].updated - a[1].updated);
+  const pill = $("#pill");
+  if (!running.length) { pill.classList.remove("show"); return; }
+  const [id, v] = running[0], j = jobById(id), last = v.events[v.events.length - 1] || {};
+  $("#pilltext").textContent = (running.length > 1 ? `${running.length} running · ` : "") + (last.text || "Working…") + (j ? ` · ${j.role}` : "");
+  pill.classList.add("show"); pill.onclick = () => openDialog(id);
+}
+const liveStep = id => { const p = (STATE.progress || {})[id]; if (!p || p.state !== "running") return ""; const l = p.events[p.events.length - 1]; return l ? l.text : ""; };
+
+/* ---------- loading ---------- */
+async function loadJobs(fresh) {
+  try {
+    const d = await (await fetch("/api/jobs" + (fresh ? "?fresh=1" : ""))).json();
+    if (d.ok) { ALLJOBS = d.jobs || []; JOBS = ALLJOBS.filter(j => j.source !== "Recruiter post"); /* recruiter-post jobs live in the Recruiter emails tab */ const t = new Date(d.at); $("#updated").textContent = (d.stale ? "⚠️ Showing the last saved list · " : "Updated ") + t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); $("#updated").title = d.err || "";
+      const gx = d.google_expired || []; $("#regoogle").classList.toggle("gwarn", gx.length > 0);
+      if (gx.length && !window._gxShown) { window._gxShown = true; toast("Google login expired in n8n: " + gx.join(", ") + ". Click 🔑 Reconnect Google.", true); }
+      if (!gx.length) window._gxShown = false; }
+    else if (d.err && !ALLJOBS.length) $("#jobs").html = `<div class="empty">${esc(d.err)}</div>`;
+    syncFilters(); renderPipe(); renderJobs(); renderPosts();
+  } catch (e) { $("#jobs").html = `<div class="empty">Can't reach the helper on your Mac.</div>`; $("#h-helper").className = "dot off"; }
+}
+async function loadState() {
+  try {
+    const d = await (await fetch("/api/state")).json();
+    STATE = d; $("#h-helper").className = "dot on";
+    renderBatch(); renderAP();
+    const sy = d.system || {};
+    for (const k of ["docker", "n8n", "renderer"]) $("#h-" + k).className = "dot " + (sy[k] ? "on" : "off");
+    const down = ["docker", "n8n", "renderer"].some(k => !sy[k]);
+    $("#startbtn").hidden = !down && !sy.starting; $("#startbtn").disabled = !!sy.starting;
+    $("#sysmsg").textContent = sy.starting ? sy.msg : "";
+    $("#h-sum").textContent = down ? "Some services are off" : "";
+    $("#h-sum").closest(".health").title = down ? "Some services are off" : "All systems running: Docker · n8n · Resume renderer · Browser helper";
+    $("#h-queue").textContent = d.queue ? `${d.queue} task${d.queue > 1 ? "s" : ""} queued` : "";
+    renderPosts(); if (!$("#tab-act").hidden) renderLog();
+    renderPill(); renderDialog();
+    const running = Object.values(d.progress || {}).some(v => v.state === "running");
+    if (OPEN.size || running) renderJobs();
+    if (running !== WAS_RUNNING) { const was = WAS_RUNNING; WAS_RUNNING = running; if (was && !running) loadJobs(true); }
+  } catch (e) { $("#h-helper").className = "dot off"; }
+}
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("sel", x === t));
+  for (const k of ["jobs", "rec", "act", "ai"]) $("#tab-" + k).hidden = k !== t.dataset.tab;
+  if (t.dataset.tab === "ai") loadAI();
+  try { history.replaceState(null, "", t.dataset.tab === "jobs" ? location.pathname : "#" + t.dataset.tab); } catch (e) {}
+  if (t.dataset.tab === "act") renderLog();
+});
+$("#q").oninput = renderJobs;
+
+$("#regoogle").onclick = async () => { const b = $("#regoogle"); b.disabled = true; await act({ action: "reconnect_google" }); b.disabled = false; };
+$("#refresh").onclick = async () => {
+  const b = $("#refresh"); b.disabled = true; b.textContent = "Refreshing…";
+  const before = new Set(JOBS.map(j => j.id));
+  await loadJobs(true); await loadState();
+  const added = JOBS.filter(j => !before.has(j.id)).length;
+  b.disabled = false; b.textContent = "↻ Refresh list";
+  $("#updated").textContent += added ? ` · ${added} new` : " · no new roles";
+};
+$("#startbtn").onclick = () => act({ action: "start" });
+let APOPEN = false;
+const utc = s => new Date(String(s || "").replace(" ", "T") + (/Z|\+/.test(s) ? "" : "Z"));
+const hm = d => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const fmtK = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + "k" : String(n);
+async function loadAI(force) {
+  try {
+    const d = await (await fetch("/api/ai" + (force ? "?refresh=1" : ""))).json();
+    if (!d.data) { $("#ai-body").innerHTML = `<div class="empty">${d.busy ? "Counting tokens from today's runs…" : "Couldn't read usage yet."}</div>`; setTimeout(() => loadAI(), 4000); return; }
+    ROUTER = d.router || ROUTER; renderAI(d.data); AIDATA = d.data; renderAImeter(); if (d.busy) setTimeout(() => loadAI(), 5000);
+  } catch (e) { $("#ai-body").innerHTML = `<div class="empty">Can't reach the helper.</div>`; }
+}
+let AIDATA = null;
+function aiStats(d) {
+  const L = d.daily_limit || 200000, now = Date.now();
+  const names = [...new Set([...Object.keys(d.roles || {}), ...Object.keys(d.models || {})])].filter(m => !m.includes(":"));
+  return names.map(m => {
+    const u = (d.models || {})[m] || { tokens: 0, calls: 0 }, lim = (d.limits || {})[m];
+    const limit = lim ? lim.limit : L;
+    const used = Math.min(limit, Math.max(u.tokens, lim && now - utc(lim.at) < 3 * 3600e3 ? lim.used : 0));
+    const ex = (d.exhausted || {})[m], out = !!(ex && ex > now);
+    const left = out ? 0 : Math.max(0, limit - used);
+    // the next tokens to free up: the oldest hour in the 24-h window comes back 24 h after it was used
+    const hist = Object.values(u.hist || {}).map(h => ({ at: utc(h.t).getTime() + 864e5, n: h.n })).filter(h => h.at > now).sort((a, b) => a.at - b.at);
+    const nxt = hist[0] ? { at: new Date(hist[0].at), n: hist[0].n } : null;
+    const rel = hist.map(h => ({ at: new Date(h.at), n: h.n }));
+    return { m, short: m.replace(/^openai\//, "").replace(/^qwen\//, ""), role: (d.roles || {})[m] || "Other", limit, used: limit - left, left, out, back: out ? new Date(ex) : null, nxt, rel, u };
+  });
+}
+function aiLines() {   // one line per model: "gpt-oss-120b  199.8k of 200k used · back ~12:38"
+  if (!AIDATA) return "";
+  return aiStats(AIDATA).map(x => `<div><span><b>${esc(x.short)}</b> <span class="meta">${esc(x.role)}</span></span><span>${fmtK(x.used)} of ${fmtK(x.limit)} used · ${x.out ? `<b style="color:var(--red)">usable again ~${hm(x.back)}</b>` : `<b>${fmtK(x.left)} left</b>`}${x.rel && x.rel.length ? ` · next ${x.rel.slice(0, 2).map(r => `+${fmtK(r.n)} at ${hm(r.at)}`).join(", ")}` : ""}</span></div>`).join("");
+}
+function aiReleases(st) {   // every upcoming release across the models, soonest first
+  return st.flatMap(x => (x.rel || []).map(r => ({ at: r.at, n: r.n, short: x.short }))).sort((a, b) => a.at - b.at);
+}
+function renderAImeter() {
+  const b = $("#aimeter"); if (!AIDATA) { b.hidden = true; return; }
+  const st = aiStats(AIDATA), left = st.reduce((a, x) => a + x.left, 0), tot = st.reduce((a, x) => a + x.limit, 0);
+  const allOut = st.length && st.every(x => x.out), back = st.filter(x => x.out).map(x => x.back).sort((a, b) => a - b)[0];
+  b.hidden = false;
+  b.className = "aimeter" + (allOut || left < 20000 ? " out" : left < 80000 ? " low" : "");
+  const rels = aiReleases(st);
+  const nx = rels[0] && { at: rels[0].at, n: rels.filter(r => r.at - rels[0].at < 5 * 60e3).reduce((t, r) => t + r.n, 0) };   // all models freeing at that time
+  b.textContent = `AI ${fmtK(tot - left)}/${fmtK(tot)} used` + (nx ? ` · +${fmtK(nx.n)} free at ${hm(nx.at)}` : "");
+  b.title = st.map(x => `${x.short}: ${fmtK(x.used)} of ${fmtK(x.limit)} used, ${fmtK(x.left)} left` + (x.out ? `; usable again ~${hm(x.back)}` : "") + (x.nxt ? `; next +${fmtK(x.nxt.n)} at ${hm(x.nxt.at)}` : "")).join("\n") + "\n\nComing back next:\n" + rels.slice(0, 6).map(r => `${hm(r.at)}  +${fmtK(r.n)}  (${r.short})`).join("\n") + "\n\nTokens come back 24 h after use. Click for details."
+    + (ROUTER ? "\n\nRequests today: " + ["groq", "gemini", "nvidia"].filter(p => ROUTER[p] && ROUTER[p].connected).map(p => `${ROUTER[p].name} ${ROUTER[p].requests}${ROUTER[p].rpd ? "/" + ROUTER[p].rpd : ""}`).join(" · ") : "");
+}
+async function refreshAI(force) {
+  try {
+    const d = await (await fetch("/api/ai" + (force ? "?refresh=1" : ""))).json();
+    ROUTER = d.router || ROUTER;
+    if (d.data) { AIDATA = d.data; renderAImeter(); renderAP(); renderDialog(); }
+    if (d.busy || !d.data) setTimeout(() => refreshAI(), 6000);
+  } catch (e) {}
+}
+setTimeout(() => refreshAI(), 1500); setInterval(() => refreshAI(), 120000);
+$("#aimeter").onclick = () => { const t = document.querySelector('.tab[data-tab="ai"]'); if (t) t.click(); };
+function routerRows() {   // the backup models (Gemini, NVIDIA): they count requests per day, not tokens
+  const plan = (ROUTER && ROUTER._plan) || [], now = Date.now() / 1000;
+  return plan.map(x => {
+    const lim = x.rpd || 0, pct = lim ? Math.min(100, Math.round(100 * x.requests / lim)) : 0, col = pct >= 95 ? "var(--red)" : pct >= 75 ? "#e7a500" : "#1d7a47";
+    const tag = !x.connected ? `<span class="aitag" style="background:#eee;color:#666">No key yet</span>`
+      : x.paused_until > now ? `<span class="aitag" style="background:#fff4d6;color:#8a6100">Resting · back ~${hm(new Date(x.paused_until * 1000))}</span>`
+      : lim && x.requests >= lim ? `<span class="aitag" style="background:var(--red-soft);color:var(--red)">Day's requests used</span>`
+      : `<span class="aitag" style="background:#e8f6ee;color:#1d7a47">Available</span>`;
+    return `<tr><td><b>${esc(x.model.replace(/^[a-z-]+\//, ""))}</b> <span class="meta">${esc(x.name)}</span><div class="meta">${esc(x.roles.join(" · "))}</div></td>
+      <td><div class="aibar"><div style="width:${pct}%;background:${col}"></div></div><div class="meta" style="margin-top:4px">${x.requests} of ${lim || "?"} requests today · <b>${Math.max(0, lim - x.requests)} left</b> · ${fmtK(x.tokens)} tokens</div></td>
+      <td>${tag}</td><td class="meta">${x.requests} calls${x.last ? "<br>last " + hm(new Date(x.last * 1000)) : ""}</td></tr>`;
+  }).join("");
+}
+let ROUTER = null;
+function renderAI(d) {
+  const L = d.daily_limit || 200000, now = Date.now();
+  const names = [...new Set([...Object.keys(d.roles || {}), ...Object.keys(d.models || {})])].filter(m => !m.includes(":"));
+  let freeTotal = 0;
+  const rows = names.map(m => {
+    const u = (d.models || {})[m] || { tokens: 0, calls: 0 }, lim = (d.limits || {})[m];
+    const limit = lim ? lim.limit : L;
+    // Groq's own count from its latest limit message is exact; between messages use our 24-hour tally
+    const used = Math.min(limit, Math.max(u.tokens, lim && now - utc(lim.at) < 3 * 3600e3 ? lim.used : 0));
+    const ex = (d.exhausted || {})[m], out = ex && ex > now;
+    const left = out ? 0 : Math.max(0, limit - used); freeTotal += left;
+    const pct = Math.round(100 * (limit - left) / limit), col = pct >= 95 ? "var(--red)" : pct >= 75 ? "#e7a500" : "#1d7a47";
+    const tag = out ? `<span class="aitag" style="background:var(--red-soft);color:var(--red)">Used up · back ~${hm(new Date(ex))}</span>`
+      : left < 25000 ? `<span class="aitag" style="background:#fff4d6;color:#8a6100">Almost used up</span>` : `<span class="aitag" style="background:#e8f6ee;color:#1d7a47">Available</span>`;
+    return `<tr><td><b>${esc(m.replace(/^openai\//, ""))}</b><div class="meta">${esc((d.roles || {})[m] || "Other")}</div></td>
+      <td><div class="aibar"><div style="width:${pct}%;background:${col}"></div></div><div class="meta" style="margin-top:4px">${fmtK(limit - left)} used of ${fmtK(limit)} · <b>${fmtK(left)} left</b> (~${Math.floor(left / 22000)} resumes)</div></td>
+      <td>${tag}${(() => { const n = aiStats(d).find(x => x.m === m); return n && n.nxt ? `<div class="meta" style="margin-top:4px">Next: +${fmtK(n.nxt.n)} at ${hm(n.nxt.at)}</div>` : ""; })()}</td><td class="meta">${u.calls || 0} calls${u.last ? "<br>last " + hm(utc(u.last)) : ""}</td></tr>`;
+  }).join("");
+  $("#ai-body").innerHTML = `<table class="aitbl"><tr><th>Model</th><th>Tokens (last 24 h)</th><th>Status</th><th>Activity</th></tr>${rows}${routerRows()}</table>
+    <div style="margin-top:12px;font-size:13px">Free tokens left right now: <b>${fmtK(freeTotal)}</b>, roughly <b>${Math.floor(freeTotal / 22000)}</b> more resumes before the next tokens free up.</div>
+    ${(() => { const r = aiReleases(aiStats(d)).slice(0, 8); return r.length ? `<div style="margin-top:14px;font-size:13px"><b>Coming back next</b> <span class="meta">(each token returns 24 h after it was used)</span>
+      <table class="aitbl" style="margin-top:6px"><tr><th>Time</th><th>Tokens freed</th><th>Model</th></tr>${r.map(x => `<tr><td>${hm(x.at)}</td><td><b>+${fmtK(x.n)}</b></td><td>${esc(x.short)}</td></tr>`).join("")}</table></div>` : ""; })()}`;
+  $("#ai-when").textContent = d.checked ? "Checked " + hm(new Date(d.checked * 1000)) : "";
+}
+(() => { const h = (location.hash || "").slice(1); const t = h && document.querySelector(`.tab[data-tab="${h}"]`); if (t) t.click(); })();
+$("#ai-refresh").onclick = () => { $("#ai-body").innerHTML = `<div class="empty">Counting tokens from today's runs…</div>`; loadAI(true); };
+function renderAP() {
+  const c = STATE.autopilot || {}, on = !!c.enabled, today = c.today || [];
+  const sent = today.filter(x => x.result === "sent" || x.result === "applied");
+  $("#apbtn").textContent = on ? `Auto-pilot on · ${sent.length}` : "Auto-pilot off";
+  $("#apbtn").className = on ? "primary" : "";
+  $("#apbtn").style.background = on ? "#1d7a47" : ""; $("#apbtn").style.borderColor = on ? "#1d7a47" : "";
+  const bar = $("#apbar");
+  if (!on) { bar.style.display = "none"; return; }
+  bar.style.display = "";
+  const rows = today.slice().reverse().map(x => `<tr><td>${esc(x.at.slice(11))}</td><td>${x.kind === "email" ? "Email" : "Naukri"}</td><td><b>${esc(x.role)}</b>${x.company ? " · " + esc(x.company) : ""}</td><td>${esc(x.email || "")}</td><td>${esc(x.result)}${x.note ? " (" + esc(x.note) + ")" : ""}</td></tr>`).join("");
+  const cur = c.current, fresh = cur && (cur.state === "running" || Date.now() / 1000 - (cur.since || 0) < 900);
+  const nextIn = c.next ? Math.max(0, Math.round((c.next - Date.now() / 1000) / 60)) : null;
+  let now;
+  if (fresh && cur.state === "running") now = `<div class="apnow"><span class="spin"></span><div><div><b>Now:</b> ${esc(cur.label)}</div>
+      <div class="meta" title="${esc((cur.steps || []).join(" → "))}">${cur.steps && cur.steps.length > 1 ? `Step ${cur.steps.length}: ` : ""}${esc(cur.step || "Starting…")}</div></div>
+      ${cur.id ? `<button class="sm" data-apview="${esc(cur.id)}">Watch live</button>` : ""}</div>`;
+  else if (fresh) now = `<div class="apnow"><span>${cur.state === "error" ? "⚠️" : "✅"}</span><div><div><b>Last:</b> ${esc(cur.label)}</div><div class="meta">${esc(cur.step || "")}</div></div>
+      ${cur.id ? `<button class="sm ghost" data-apview="${esc(cur.id)}">Details</button>` : ""}</div>`;
+  else now = `<div class="apnow"><span>⏳</span><div><div><b>Waiting</b></div><div class="meta">${esc(c.msg || "Looking for the next recruiter post to send")}${nextIn !== null ? ` · next check in ${nextIn || "<1"} min` : ""}</div></div></div>`;
+  const aiHit = /AI (limit|is busy)|free AI/i.test(((cur || {}).step || "") + " " + (c.msg || ""));
+  if (aiHit && AIDATA) now += `<div class="aibox"><b>Free AI tokens right now (last 24 h)</b>${aiLines()}</div>`;
+  const h = `${now}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
+      <span class="running">● <b>Auto-pilot is on</b></span>
+      <span class="meta">${[c.do_email !== false ? `Recruiter emails (${c.email_min_score > 0 ? "score " + c.email_min_score + "+" : "any score"})` : "", c.do_naukri !== false ? `Naukri 1-click (score ${c.min_score}+)` : ""].filter(Boolean).join(" + ")} · ${sent.length} sent today</span>
+      <button class="sm ghost" id="apchange">Change</button>
+      <div class="spacer"></div>
+      <button class="sm ghost" id="aplog">${APOPEN ? "Hide today's log" : "Today's log (" + today.length + ")"}</button>
+      <button class="sm" id="apoff">Turn off</button></div>
+    ${APOPEN ? (rows ? `<table class="aptable" style="width:100%;font-size:12.5px;margin-top:8px;border-collapse:collapse">${rows}</table>` : `<div class="meta" style="margin-top:8px">Nothing sent yet today.</div>`) : ""}`;
+  if (bar._h !== h) { bar.innerHTML = h; bar._h = h; }
+}
+$("#apbar").onclick = async e => {
+  if (e.target.id === "aplog") { APOPEN = !APOPEN; renderAP(); }
+  if (e.target.id === "apchange") { apPick(true); return; }
+  const v = e.target.closest("[data-apview]"); if (v) { openDialog(v.dataset.apview); DLG.follow = true; renderDialog(); return; }
+  if (e.target.id === "apoff") { const d = await act({ action: "autopilot", enabled: false }); if (d.ok) { STATE.autopilot.enabled = false; renderAP(); } }
+};
+function apPick(change) {
+  const c = STATE.autopilot || {}, ov = $("#appick");
+  $("#ap-title").textContent = change ? "Change what auto-pilot does" : "Turn on auto-pilot";
+  $("#ap-email").checked = c.do_email !== false; $("#ap-naukri").checked = c.do_naukri !== false;
+  const upd = () => { const n = $("#ap-email").checked || $("#ap-naukri").checked; $("#ap-go").disabled = !n;
+    $("#ap-go").textContent = !n ? "Pick at least one" : change ? "Save" : $("#ap-email").checked && $("#ap-naukri").checked ? "Turn on for both" : "Turn on for " + ($("#ap-email").checked ? "emails" : "Naukri 1-click"); };
+  $("#ap-email").onchange = upd; $("#ap-naukri").onchange = upd; upd();
+  $("#ap-cancel").onclick = () => ov.classList.remove("show");
+  ov.onclick = e => { if (e.target === ov) ov.classList.remove("show"); };
+  $("#ap-go").onclick = async () => {
+    const body = { action: "autopilot", enabled: true, do_email: $("#ap-email").checked, do_naukri: $("#ap-naukri").checked };
+    const d = await act(body);
+    if (d.ok) { STATE.autopilot = Object.assign({}, STATE.autopilot, body, { enabled: true }); ov.classList.remove("show"); renderAP(); }
+  };
+  ov.classList.add("show");
+}
+$("#apbtn").onclick = async () => {
+  const on = !!(STATE.autopilot || {}).enabled;
+  if (on) { const d = await act({ action: "autopilot", enabled: false }); if (d.ok) { STATE.autopilot.enabled = false; renderAP(); } return; }
+  apPick(false); return;
+  if (!confirm("Turn on auto-pilot?\n\nWithout asking you, between 9 AM and 8 PM it will:\n- tailor a resume and SEND the email for every fresh recruiter post matching your search roles, whatever the fit score (you're CC'd)\n- click Apply on Naukri one-click jobs scoring 75+\n\nCompany-site forms still wait for you. Sent emails can't be unsent. You get a summary email each evening.")) return;
+  const d = await act({ action: "autopilot", enabled: true });
+  if (d.ok) { STATE.autopilot = Object.assign({}, STATE.autopilot, { enabled: true }); renderAP(); }
+};
+const nkJobs = () => JOBS.filter(j => j.applyType === "naukri" && ["Sent", "Match", "Ready for review"].includes(j.status));
+function renderBatch() {
+  const b = STATE.batch || {}, n = nkJobs().length;
+  $("#nkbtn").textContent = b.running ? "Applying on Naukri…" : `Naukri 1-click all${n ? " (" + n + ")" : ""}`;
+  $("#nkbtn").disabled = !!b.running || !n;
+  const bar = $("#nkbar");
+  if (b.running || b.msg) {
+    bar.style.display = "";
+    const h = b.running
+      ? `<div style="display:flex;gap:10px;align-items:center"><span class="running"><span class="spin"></span>Naukri one-click: ${esc(b.msg || "")}</span><span class="meta">${esc(b.current || "")}</span><div class="spacer"></div><button class="sm" id="nkstop">Stop</button></div>`
+      : `<div style="display:flex;gap:10px;align-items:center"><span class="meta">Naukri one-click: ${esc(b.msg)}</span><div class="spacer"></div><button class="sm ghost" id="nkhide">Hide</button></div>`;
+    if (bar._h !== h) { bar.innerHTML = h; bar._h = h; }
+    if (!b.running && localStorage.getItem("ja-nkhide") === b.msg) bar.style.display = "none";
+  } else bar.style.display = "none";
+}
+$("#nkbar").onclick = e => {
+  if (e.target.id === "nkstop") act({ action: "stop_batch" });
+  if (e.target.id === "nkhide") { try { localStorage.setItem("ja-nkhide", (STATE.batch || {}).msg || ""); } catch (x) {} $("#nkbar").style.display = "none"; }
+};
+$("#nkbtn").onclick = async () => {
+  const list = nkJobs();
+  if (!list.length) return toast("No Naukri one-click jobs waiting.", true);
+  if (!confirm(`Apply to ${list.length} Naukri one-click job${list.length > 1 ? "s" : ""} now?\n\nI'll click Apply on each one, one after another, using the resume already on your Naukri profile (no tailored resume). Jobs that turn out to apply on a company site get a tailored resume and stop for you as usual.\n\n` + list.slice(0, 12).map(j => "• " + j.role + " · " + j.company).join("\n") + (list.length > 12 ? `\n…and ${list.length - 12} more` : ""))) return;
+  $("#nkbtn").disabled = true;
+  const d = await act({ action: "apply_all_naukri" });
+  if (d.ok) { STATE.batch = { running: true, msg: d.msg }; renderBatch(); }
+  else $("#nkbtn").disabled = false;
+};
+$("#huntbtn").onclick = async () => { $("#huntbtn").disabled = true; const d = await act({ action: "hunt" }); if (d.ok) openDialog("hunt"); setTimeout(() => $("#huntbtn").disabled = false, 15000); };
+$("#linkform").onsubmit = async e => { e.preventDefault(); const url = $("#linkurl").value.trim(); if (!url) return; const d = await act({ action: "link", url }); if (d.ok) { $("#linkurl").value = ""; openDialog("pending"); } setTimeout(() => loadJobs(true), 20000); };
+
+loadJobs(); loadState();
+let pollT = null;
+function poll() { clearTimeout(pollT); loadState().finally(() => { const fast = DLG || Object.values(STATE.progress || {}).some(v => v.state === "running"); pollT = setTimeout(poll, fast ? 1500 : 4000); }); }
+poll();
+setInterval(() => { if (DLG) renderDialog(); }, 1000);
+setInterval(() => loadJobs(ALLJOBS.some(j => stageOf(j.status) === "working")), 15000);
+</script>
+</body>
+</html>

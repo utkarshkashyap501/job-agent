@@ -1,0 +1,20 @@
+{
+ "blocked": [],
+ "always_block": [
+  "servicenow",
+  "o9",
+  "redwood",
+  "flexcube",
+  "quadient",
+  "yonder",
+  "teradata",
+  "snowflake",
+  "guidewire",
+  "veeva",
+  "salesforce",
+  "sap"
+ ],
+ "never_block": [],
+ "learned_at": "",
+ "how": "blocked = learned from your rejections; add your own to always_block, and anything wrongly learned to never_block"
+}

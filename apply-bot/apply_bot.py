@@ -12,7 +12,7 @@ and reports back to n8n when it sees the confirmation screen after you submit.
 
   python apply_bot.py            start the server
   python apply_bot.py --login    open the Job Agent Chrome profile to sign in to LinkedIn/Naukri/etc.
-  python apply_bot.py --try URL  fill a form once (no Telegram), for testing
+  python apply_bot.py --try URL  fill a form once, for testing
 """
 import random, collections
 import contextlib, email, email.policy, hashlib, json, os, queue, re, sqlite3, unicodedata, sys, threading, time, traceback, urllib.request
@@ -116,13 +116,11 @@ def post_n8n_multipart(path, fields, files, timeout=120):
         return {}
 
 
-TG_SECRET = CONF.get("telegram_secret", "CHANGE_ME_TELEGRAM_SECRET")
-TG_HOOK = CONF.get("telegram_webhook", "00000000-0000-4000-8000-000000000001")
-OWNER_ID = int(CONF.get("owner_chat_id", 123456789))
+OWNER_ID = 123456789      # fixed id the co-pilot workflow treats as "you" (its Route node checks it)
 
 
 def send_to_bot(text):
-    """Acts as you in Telegram: a message ("https://…", "/hunt") or a button tap ("cb:hunt:a:<id>")."""
+    """Hands the co-pilot workflow a request as you: a message ("https://…", "/hunt") or a button tap ("cb:hunt:a:<id>")."""
     now = int(time.time())
     me = {"id": OWNER_ID, "is_bot": False, "first_name": "Alex"}
     chat = {"id": OWNER_ID, "type": "private"}
@@ -131,8 +129,8 @@ def send_to_bot(text):
              "message": {"message_id": 1, "date": now, "chat": chat, "text": ""}}}
     else:
         u = {"update_id": now, "message": {"message_id": now % 1000000, "date": now, "chat": chat, "from": me, "text": text}}
-    req = urllib.request.Request(f"{N8N}/webhook/{TG_HOOK}/webhook", data=json.dumps(u).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": TG_SECRET})
+    req = urllib.request.Request(f"{N8N}/webhook/copilot", data=json.dumps(u).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "x-hunt-key": KEY})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.status
 
@@ -4623,7 +4621,7 @@ def dashboard_action(a):
         progress("hunt", "settings", "Starting the job search")
         hunt_mark()
         threading.Thread(target=lambda: post_n8n("hunt-run", {}, timeout=30), daemon=True).start()
-        return {"ok": True, "msg": "Hunt started: new cards arrive in Telegram and here in a few minutes."}
+        return {"ok": True, "msg": "Hunt started: new jobs appear here in a few minutes."}
     if act == "apply":
         cur = next((j for j in (JOBS["data"].get("jobs") or []) if j.get("id") == jid), {})
         if cur.get("status") in ("Applying", "Filling form"):

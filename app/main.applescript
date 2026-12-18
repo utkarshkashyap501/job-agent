@@ -1,10 +1,10 @@
 on run
 	set res to (POSIX path of (path to me)) & "Contents/Resources/"
-	set opts to {"🖥️  Open Job Agent (just what it needs)", "🟢  Start everything (adds Telegram bot, keep-awake, auto-restart)", "🔗  Open the dashboard (if it's already running)", "📊  Check status", "🔴  Stop Job Agent (turn everything off)", "🌐  Open n8n editor", "📖  Open the guide", "📁  Open logs folder"}
+	set opts to {"🖥️  Open Job Agent (just what it needs)", "🟢  Start everything (adds keep-awake and auto-restart)", "🔗  Open the dashboard (if it's already running)", "📊  Check status", "🔴  Stop Job Agent (turn everything off)", "🌐  Open n8n editor", "📖  Open the guide", "📁  Open logs folder"}
 	set c to choose from list opts with title "Job Agent" with prompt "Hi! What would you like to do?
 
 • Open Job Agent: Docker, n8n, resume renderer and the dashboard only.
-• Start everything: also Telegram, keeps the Mac awake and restarts anything that stops." default items {item 1 of opts} OK button name "Go" cancel button name "Close"
+• Start everything: also keeps the Mac awake and restarts anything that stops." default items {item 1 of opts} OK button name "Go" cancel button name "Close"
 	if c is false then return
 	set f to item 1 of c
 	if f contains "just what it needs" then

@@ -7,26 +7,33 @@
  "nodes": [
   {
    "parameters": {
-    "updates": [
-     "message",
-     "callback_query"
-    ],
-    "additionalFields": {}
+    "httpMethod": "POST",
+    "path": "copilot",
+    "responseMode": "onReceived",
+    "options": {}
    },
-   "type": "n8n-nodes-base.telegramTrigger",
-   "typeVersion": 1.5,
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1612,
+    6208
+   ],
+   "id": "6b345678-fa93-4abc-8b2b-fb517a344f7a",
+   "name": "From the Job Agent",
+   "webhookId": "copilot"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Requests from the Job Agent on this Mac (same shape as a chat update). Anything without the hunt key is dropped.\nconst KEY = 'CHANGE_ME_HUNT_KEY';\nreturn $input.all().filter(i => ((i.json.headers || {})['x-hunt-key'] || '') === KEY).map(i => ({ json: i.json.body || {} }));"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
    "position": [
     -1392,
     6208
    ],
-   "id": "6b345678-fa93-4abc-8b2b-fb517a344f7a",
-   "name": "JD From Telegram",
-   "webhookId": "00000000-0000-4000-8000-000000000001",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "id": "0b5e7a9e-6c1d-4f2a-9a51-1d5c3e7f9a01",
+   "name": "Job Agent request"
   },
   {
    "parameters": {
@@ -57,93 +64,16 @@
    "name": "Route by type"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=👋 <b>Hi Alex!</b> Your shortcuts are pinned below ⬇️\n\n<b>Find jobs</b>\n🎯 Hunt jobs now · runs by itself at 9 AM & 6 PM\n\n<b>Score a JD</b>\n📧 Pick JD from Gmail · 📋 Paste a JD\n\n<b>Act on it</b>\n📄 Tailor resume · ⏳ /pending\n\n<b>Keep track</b>\n📊 My tracker · 📈 Stats · 🩺 Health · ⚙️ Admin\n\n💬 <i>Or just type, e.g. \"pick the JD from my gmail\" or \"make my resume\", or ask me anything.</i>",
-    "replyMarkup": "replyKeyboard",
-    "replyKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🎯 Hunt jobs now",
-          "additionalFields": {}
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📧 Pick JD from Gmail",
-          "additionalFields": {}
-         },
-         {
-          "text": "📋 Paste a JD",
-          "additionalFields": {}
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📄 Tailor resume",
-          "additionalFields": {}
-         },
-         {
-          "text": "📊 My tracker",
-          "additionalFields": {}
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📈 Stats",
-          "additionalFields": {}
-         },
-         {
-          "text": "🩺 Health",
-          "additionalFields": {}
-         },
-         {
-          "text": "⚙️ Admin",
-          "additionalFields": {}
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "replyKeyboardOptions": {
-     "resize_keyboard": true,
-     "one_time_keyboard": false
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     5248
    ],
    "id": "319bb6b4-55b9-44fb-bb91-3df3537b31c8",
    "name": "Owner menu",
-   "webhookId": "3b7ca6ba-12c4-4ce8-a291-e18f15ef18e6",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -262,111 +192,28 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Build email list').first().json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "1",
-          "additionalFields": {
-           "callback_data": "pick:1"
-          }
-         },
-         {
-          "text": "2",
-          "additionalFields": {
-           "callback_data": "pick:2"
-          }
-         },
-         {
-          "text": "3",
-          "additionalFields": {
-           "callback_data": "pick:3"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "4",
-          "additionalFields": {
-           "callback_data": "pick:4"
-          }
-         },
-         {
-          "text": "5",
-          "additionalFields": {
-           "callback_data": "pick:5"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📋 Paste JD instead",
-          "additionalFields": {
-           "callback_data": "menu:paste"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     5408
    ],
    "id": "421bcf1a-5a12-47ec-ac85-8d40bbf3ec6b",
    "name": "Send email list",
-   "webhookId": "dbe04ec8-a196-4d0e-9b1a-f86d68c6187b",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=📋 <b>Paste the full JD</b> as your next message.\n<i>Short JD? Start it with /score.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     5568
    ],
    "id": "10260c08-e56e-4702-9889-f9f1596eff66",
    "name": "Ask to paste",
-   "webhookId": "3bf90cbc-d6b8-417f-8cdf-f4ed4ba0ebf0",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -475,28 +322,16 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=⚠️ <b>That number isn't in the list.</b>\nTap 📧 Pick JD from Gmail to load it again.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     5808
    ],
    "id": "72ba517c-071d-432b-bf87-4bae06fb642f",
    "name": "Email not found",
-   "webhookId": "13da48e3-680a-407e-8c28-fc3c71827148",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -547,28 +382,16 @@
    "name": "Prepare JD"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=⏳ <b>Scoring this JD</b> against your verified skills…",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     640,
     5728
    ],
    "id": "0a18be5e-8728-4b2c-a843-10159a2216aa",
    "name": "Ack scoring",
-   "webhookId": "b2591abe-7ccb-42be-b52e-467fae1df2d1",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -656,28 +479,16 @@
    ]
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=🔁 <b>Already in your tracker</b>\n{{ String($('AI Agent').first().json.output.role ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }} · {{ String($('AI Agent').first().json.output.company ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\n<i>Nothing new added. Tap 📄 Tailor resume for this JD, or send /pending to see its status.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1168,
     5776
    ],
    "id": "36d8c6d6-136e-43e3-bd6b-3e15e4216a09",
    "name": "Notify duplicate",
-   "webhookId": "7ff70ce1-cc43-4c65-bf50-3a265366c1bf",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -918,93 +729,16 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=📊 <b>Fit score: {{ String($('AI Agent').first().json.output.fit_score ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}/100</b>  {{ (s => '▰'.repeat(s) + '▱'.repeat(10 - s))(Math.round(Math.max(0, Math.min(100, Number($('AI Agent').first().json.output.fit_score) || 0)) / 10)) }}\n{{ ({ apply: '🟢 Apply', maybe: '🟡 Maybe', skip: '🔴 Skip' })[String($('AI Agent').first().json.output.verdict).toLowerCase()] || String($('AI Agent').first().json.output.verdict) }}\n\n<b>{{ String($('AI Agent').first().json.output.role ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}</b>\n🏢 {{ String($('AI Agent').first().json.output.company ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }} · 📍 {{ String($('AI Agent').first().json.output.location ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\n\n✅ <b>Matched</b>\n{{ (($('AI Agent').first().json.output.matched) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n⚠️ <b>Gaps</b>\n{{ (($('AI Agent').first().json.output.gaps) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n🚫 <b>Don't claim</b>\n{{ (($('AI Agent').first().json.output.do_not_claim) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n💬 <i>{{ String($('AI Agent').first().json.output.one_line_note ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}</i>\n\n<b>What would you like to do?</b>",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✍️ Apply + draft reply",
-          "additionalFields": {
-           "callback_data": "dec:draft"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✅ Apply, no draft",
-          "additionalFields": {
-           "callback_data": "dec:nodraft"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "❌ Not interested",
-          "additionalFields": {
-           "callback_data": "dec:no"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📄 Build tailored resume",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🧩 Review gaps",
-          "additionalFields": {
-           "callback_data": "gap:review"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1616,
     5952
    ],
    "id": "81b91592-b408-45cd-bcaa-99ba7904fe1a",
    "name": "Send owner result",
-   "webhookId": "066062ec-8231-4b27-8738-4b2d2778f047",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1198,28 +932,16 @@
    ]
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=🤷 <b>Nothing to decide right now.</b>\n<i>Score a JD with 📧 Pick JD from Gmail or 📋 Paste a JD.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     6672
    ],
    "id": "e319f961-de78-4763-ad47-18d93894e4c8",
    "name": "Nothing pending",
-   "webhookId": "62abbf6a-e83f-40b8-a1ef-83e518754310",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1281,85 +1003,28 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=✅ <b>Logged as \"{{ String($('Unpack decision').item.json.label ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\"</b>\n{{ String($('Unpack decision').item.json.result.role ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }} · {{ String($('Unpack decision').item.json.result.company ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}{{ $('Unpack decision').item.json.decisionIndex === 0 ? '\\n\\n✍️ <i>Your reply draft is in Gmail → Drafts.</i>' : '' }}\n\n<i>Need a resume for it? Tap 📄 Tailor resume.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     880,
     6416
    ],
    "id": "7d803402-0db2-4c55-9dd6-69699ff61efb",
    "name": "Confirm decision",
-   "webhookId": "b16ec637-17ca-48ce-a031-53ac8ce19e23",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=👋 <b>Hey {{ String($('Route').first().json.firstName ?? 'there').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}!</b> I'm <b>Job Agent</b>, a little side project built by UK.\n\nShare your resume and any job description, and I'll tell you honestly how well you fit: what matches, what's missing, and what you shouldn't claim. I can draft a cover note for you too.\n\n<b>Here's how it works</b>\n1️⃣ Tap <b>📄 Set my resume</b> and send it as text or a PDF\n2️⃣ Paste the full job description\n3️⃣ Get your score, gaps and tips in a few seconds\n\n<i>You get {{ $('Route').first().json.guestLimit }} checks a day. 🔒 I save your name, Telegram username, resume (and a copy of any PDF) and the jobs you check, so UK can run and improve this bot. Send /forget anytime to delete your resume and details. Please leave out things like ID numbers.</i>",
-    "replyMarkup": "replyKeyboard",
-    "replyKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📄 Set my resume",
-          "additionalFields": {}
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "❓ What can you do?",
-          "additionalFields": {}
-         },
-         {
-          "text": "🗑️ Delete my data",
-          "additionalFields": {}
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "replyKeyboardOptions": {
-     "resize_keyboard": true,
-     "one_time_keyboard": false
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     6912
    ],
    "id": "798887f9-82f5-44f4-9b75-870d61907fb4",
    "name": "Guest welcome",
-   "webhookId": "511d67ce-b271-4740-a032-53138334fc6b",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1600,28 +1265,16 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=🗑️ <b>All done!</b> I've deleted your resume and your last result.\n<i>You're welcome back anytime 🙂</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -256,
     7072
    ],
    "id": "b1eff97f-a66b-4d34-af18-b21b29457acd",
    "name": "Confirm forget",
-   "webhookId": "423ba503-0b40-4f22-97ee-378bb6934ebc",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1703,28 +1356,16 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=📄 <b>Go ahead and send your resume</b>\nYou can paste the text right here, or upload a PDF.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -480,
     7232
    ],
    "id": "489983cf-8a9b-48ea-ab76-112cb8b84e65",
    "name": "Ask for resume",
-   "webhookId": "02f2152d-f395-4b2f-adb1-c6cfaebe1885",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1847,73 +1488,40 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=✍️ <b>Here's a cover note for you</b> <i>(feel free to tweak it)</i>\n\n{{ String($json.text ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     208,
     7328
    ],
    "id": "e004df74-33a2-4f2d-adcb-f0498ba05af4",
    "name": "Send cover note",
-   "webhookId": "38ecbcde-2c2b-4f17-90c9-451cad75ab79",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=📋 <b>Paste a job description first</b>, and I'll draft a cover note for it.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     7664
    ],
    "id": "69b431e1-37fb-4c98-b532-53472f1d4af6",
    "name": "No result yet",
-   "webhookId": "1774e531-828a-4e91-86bf-ef6e1c45e01c",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "resource": "file",
-    "fileId": "={{ $('Route').first().json.fileId }}",
-    "additionalFields": {}
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     7808
    ],
    "id": "29ef1f04-f5aa-42a4-94b5-23b06894020a",
    "name": "Download PDF",
-   "webhookId": "b95e85ff-eb0d-4b00-9fb5-7fc13aa70116",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -2116,52 +1724,28 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=✅ <b>Got your resume!</b>\nNow paste the job description you're interested in.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     7744
    ],
    "id": "f2cf5e5a-632a-4432-be86-8c8cb92f8411",
    "name": "Confirm PDF resume",
-   "webhookId": "b84f7d61-5da0-4390-8e9a-05faeb148bb7",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=😕 <b>Hmm, I couldn't read that PDF.</b>\n<i>It might be a scanned image. Could you paste your resume as text instead?</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     192,
     7904
    ],
    "id": "431a1fde-9787-4a46-8fa7-63f800e16a26",
    "name": "PDF unreadable",
-   "webhookId": "dd8fff3f-f1fc-4094-b28a-ce711b884e56",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -2368,117 +1952,52 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=✅ <b>Got your resume!</b>\nNow paste the job description you're interested in.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     192,
     7984
    ],
    "id": "db1f6634-cf00-4f42-be1b-db24dda1d4fb",
    "name": "Confirm text resume",
-   "webhookId": "55ae20cd-52e7-4091-96d0-9ba330badf77",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=📄 <b>Let's add your resume first</b>, so I have something to compare the job against.",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📄 Set my resume",
-          "additionalFields": {
-           "callback_data": "guest:resume"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     8128
    ],
    "id": "31c8cfd9-61a9-4a28-883d-4f3be4d5493c",
    "name": "Need resume first",
-   "webhookId": "11b0af2f-c6e3-4184-8601-3900d5aee1a9",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=🙂 <b>That's all {{ $json.limit }} checks for today!</b>\n<i>Come back tomorrow and we'll pick up from here.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     8272
    ],
    "id": "3d8f7bfe-5009-4d01-a800-6c55ea29bbd7",
    "name": "Daily limit",
-   "webhookId": "68243a88-6cba-4b74-850f-ef85099905ca",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=⏳ <b>On it!</b> Checking how well you fit… <i>({{ $json.newCount }}/{{ $json.limit }} today)</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     8416
    ],
    "id": "247de561-2ddc-4cf7-be93-4ed8b7d9321a",
    "name": "Guest ack",
-   "webhookId": "0bb48638-bf10-4e82-b883-83a8fe1dc7d8",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -2717,120 +2236,52 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=📊 <b>Fit score: {{ String($('Guest scorer').first().json.output.fit_score ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}/100</b>  {{ (s => '▰'.repeat(s) + '▱'.repeat(10 - s))(Math.round(Math.max(0, Math.min(100, Number($('Guest scorer').first().json.output.fit_score) || 0)) / 10)) }}\n{{ ({ apply: '🟢 Apply', maybe: '🟡 Maybe', skip: '🔴 Skip' })[String($('Guest scorer').first().json.output.verdict).toLowerCase()] || String($('Guest scorer').first().json.output.verdict) }}\n\n<b>{{ String($('Guest scorer').first().json.output.role ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}</b>\n🏢 {{ String($('Guest scorer').first().json.output.company ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\n\n✅ <b>Matched</b>\n{{ (($('Guest scorer').first().json.output.matched) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n⚠️ <b>Gaps</b>\n{{ (($('Guest scorer').first().json.output.gaps) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n🚫 <b>Don't claim</b>\n{{ (($('Guest scorer').first().json.output.do_not_claim) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n💡 <b>Tips</b>\n{{ (($('Guest scorer').first().json.output.tips) || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') || '• none' }}\n\n💬 <i>{{ String($('Guest scorer').first().json.output.one_line_note ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}</i>\n\n<i>Want a cover note for this one? Just tap below 👇</i>",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✍️ Draft a cover note",
-          "additionalFields": {
-           "callback_data": "guest:draft"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     896,
     8544
    ],
    "id": "2ed35737-66b9-47b3-b0cb-45a8b5f4257b",
    "name": "Send guest result",
-   "webhookId": "c5b0916f-ab78-4b52-95aa-0bf54392a443",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=📎 <b>I can only read PDFs for now.</b>\n<i>You can also paste your resume as text.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     8912
    ],
    "id": "b04e0012-22b1-4150-93c5-26206501f8ac",
    "name": "Unsupported file",
-   "webhookId": "c22c729e-2543-4918-b4ec-12aafe151eef",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=👋 Send /start and I'll show you what I can do.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     9056
    ],
    "id": "f459f3c2-8019-471f-8ee7-a2a1a5104462",
    "name": "Help",
-   "webhookId": "276f94d3-f0b2-4195-90d2-c9033d56988e",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=📄 <b>Building your tailored resume…</b>\n<i>About a minute. It goes through safety checks before you see it.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     7648
    ],
    "id": "ab852d3e-90d0-42ae-9c6d-b4138b6e384a",
    "name": "Ack resume",
-   "webhookId": "df722c5e-b630-45a4-b627-8972263c759b",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "retryOnFail": true,
-   "maxTries": 2,
-   "waitBetweenTries": 3000
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -2890,7 +2341,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// ===== MASTER RESUME — the ONLY source of locked facts. Edit here if anything changes. =====\nconst M = {\n  name: \"Alex Sample\",\n  contactRest: [\"+91 90000 00000\", \"you@example.com\", \"linkedin.com/in/your-profile\", \"your-handle.github.io\"],\n  baseSummary: \"Technology professional with 6+ years across AI/ML platforms and HR-tech SaaS, spanning platform implementation, product ownership, client delivery, and AI enablement for Fortune 500, government, and mid-market clients. PMP-certified, with hands-on experience leading cross-functional teams, UAT governance, and C-suite stakeholder engagement across APAC, EMEA, the Americas, and the Middle East.\",\n  experience: [\n    { key: \"acme\", title: \"Senior Analyst\", dates: \"Mar 2024 – Jul 2026\", company: \"Acme Analytics\",\n      company_desc: \"Global HR technology & talent assessment SaaS platform — Fortune 500 enterprises and government clients across 15+ countries\",\n      bullets: [\n        \"**Served as sole functional owner** of the Atlas AI Product and Platform — independently signing off on release readiness, platform configuration, and go/no-go decisions across all major product cycles, achieving zero critical defects.\",\n        \"**Led and mentored cross-functional delivery teams** across Engineering, Data Science, UX/UI, and QA — coordinating sprint planning, UAT governance, and post-launch hypercare while serving as the primary escalation point for technical and client issues.\",\n        \"**Managed third-party vendors and implementation partners** end-to-end — owning delivery accountability and quality oversight — reducing release cycle time by 20% through structured governance and proactive risk mitigation.\",\n        \"**Facilitated customer experience (CX) activities** including customer journey mapping, stakeholder workshops, and engagement strategy development to inform platform design and UX/UI improvements.\",\n        \"**Acted as single point of accountability** for enterprise client relationships across APAC and EMEA — leading executive workshops, go-live programmes, and post-deployment reviews, contributing to contract renewals and improved client NPS.\",\n        \"**Automated manual, recurring team tasks** using AI tools (Claude, ChatGPT, Gemini) and automation platforms (Zapier, Make, n8n), increasing team efficiency by 30%.\",\n        \"**Built AI agents and RAG solutions on Gemini Enterprise** and supported presales, maintaining prompt repositories, agent catalogs, and model registries with AI observability for latency and cost.\"\n      ] },\n    { key: \"betaconsulting\", title: \"Analyst\", dates: \"Jun 2022 – Feb 2024\", company: \"Beta Consulting\",\n      company_desc: \"HR advisory & leadership consulting firm — serving global enterprise clients across financial services, technology, and public sector\",\n      award: \"Star Performer Award — recognised for flawless, zero-defect project delivery\",\n      bullets: [\n        \"**Held end-to-end operational ownership** of concurrent SaaS platform implementations — managing solution design, vendor coordination, UAT, end-user training, and post-go-live support while maintaining an 85% on-time delivery rate.\",\n        \"**Drove roadmap prioritisation decisions** in direct partnership with digital product owners and C-level stakeholders, translating business strategy into delivery-ready operational plans.\",\n        \"**Owned quality assurance governance** across structured UAT, SIT, and validation protocols, reducing post-deployment defects by 20%; authored BRDs, functional specifications, test plans, and release notes.\"\n      ] },\n    { key: \"gamma\", title: \"Senior Data Analyst\", dates: \"Sep 2020 – May 2022\", company: \"Gamma AI\",\n      company_desc: \"AI & machine learning platform company delivering data solutions for enterprise retail and consumer clients\",\n      award: \"Promoted from Data Analyst within 14 months (Sep 2020 – Nov 2021)\",\n      bullets: [\n        \"**Delivered AI-driven data implementation, validation, and quality assurance workflows** for a Fortune 500 retail client across 10+ markets — ensuring data integrity and pipeline reliability for large-scale AI model deployments.\",\n        \"**Optimised ETL pipelines and data workflows,** achieving a 20% improvement in data accuracy and a 30% reduction in processing time — directly enhancing downstream AI model performance.\",\n        \"**Ran data labeling and LLM evaluation** for AI/ML training — categorising hallucinations and retrieval failures, validating LLM-as-a-judge outputs, and calibrating with human graders.\"\n      ] }\n  ],\n  certifications_education: [\n    { left: \"Project Management Professional (PMP) — PMI\", right: \"B.Tech – Computer Science Engineering\" },\n    { left: \"Anthropic AI Fluency: Frameworks & Foundations\", right: \"Example Institute of Technology | 2017–2021\" }\n  ],\n  footer: \"Open to relocation • Available for international engagements • References on request\",\n  limits: { acme: [5, 6], betaconsulting: [3, 3], gamma: [2, 2] },\n  minBulletChars: 150,  // Claude-built resumes: 187-253 chars, avg 220\n  maxBulletChars: 300,\n  // Claims that misstate HOW you used a tool, or imply seniority you haven't held\n  claimRules: [\n    [\"Building Power BI dashboards (you gave requirements and QA'd output only)\", \"(build|built|building|develop|developed|developing|create|created|creating|design|designed|designing)[^.\\\\n]{0,50}power ?bi|power ?bi (dashboards?|reporting|development|developer)\", \"i\", \"all\"],\n    [\"Building Tableau dashboards (you maintained and extended an existing one)\", \"(build|built|building|develop|developed|create|created|design|designed)[^.\\\\n]{0,50}tableau|tableau (development|developer)\", \"i\", \"all\"],\n    [\"Building predictive / ML models\", \"\\\\bpredictive (models?|analytics)\\\\b|\\\\bforecasting models?\\\\b|\\\\b(build|built|building|train|trained|develop|developed|developing)\\\\s+(?:\\\\w+\\\\s+){0,3}(machine[- ]learning|ml|predictive)\\\\s+models?\\\\b\", \"i\", \"all\"],\n    [\"Seniority title you haven't held (Leader / Head / Director / VP / Chief)\", \"\\\\b(leader|head of|director|vice president|chief|vp)\\\\b\", \"i\", \"summary\"]\n  ],\n  // Industries: allowed only if your master resume or skills inventory mentions them\n  industries: [\"manufacturing\", \"pharma\", \"pharmaceutical\", \"healthcare\", \"life sciences\", \"banking\", \"insurance\", \"telecom\", \"automotive\", \"logistics\", \"supply chain\", \"energy\", \"utilities\", \"oil and gas\", \"aviation\", \"airline\", \"edtech\", \"gaming\", \"defence\", \"defense\", \"capital markets\", \"trading\", \"procurement\", \"real estate\", \"hospitality\", \"media\"],\n  banned: [\n    [\"SAFe / PI Planning\", \"\\\\bSAFe\\\\b|PI Planning\", \"\"],\n    [\"Master's degree / MBA\", \"\\\\bMBA\\\\b|master'?s degree\", \"i\"],\n    [\"Quota / sales-target attainment\", \"quota|sales target\", \"i\"],\n    [\"Payments / fintech domain\", \"fintech|payments domain|transaction processing|payment processing\", \"i\"],\n    [\"Test automation frameworks\", \"selenium|cypress|pytest|test automation\", \"i\"],\n    [\"OT / ICS / SCADA\", \"scada|\\\\bICS\\\\b|operational technology\", \"i\"],\n    [\"Physical IT hardware lifecycle\", \"hardware lifecycle|hardware asset\", \"i\"],\n    [\"Contact-center WFM tools\", \"genesys|verint|calabrio|\\\\bNICE\\\\b\", \"i\"],\n    [\"Publishing / keynotes / panels\", \"keynote|panel discussion|published (a |an )?(paper|article)\", \"i\"],\n    [\"Bubble / Retool / Glide\", \"\\\\bbubble\\\\b|retool|\\\\bglide\\\\b\", \"i\"],\n    [\"Device management (Intune/SCCM/JAMF)\", \"intune|sccm|jamf\", \"i\"],\n    [\"Budget ownership\", \"budget owner|owned (the )?budget|\\\\bP&L\\\\b\", \"i\"],\n    [\"German language\", \"german\", \"i\"],\n    [\"ServiceNow CSA certification\", \"certified system administrator|\\\\bCSA\\\\b\", \"\"],\n    [\"Full-stack development\", \"full[- ]stack\", \"i\"],\n    [\"LangChain / vector database builds\", \"langchain|langgraph|llamaindex|autogen|vector (db|database)\", \"i\"],\n    [\"Unconfirmed tools (Smartsheet / Google Workspace)\", \"smartsheet|google workspace\", \"i\"],\n    [\"UAE-style fields\", \"nationality|visa status|open to relocate\", \"i\"],\n    [\"'Spencer Stuart' wording\", \"spencer stuart\", \"i\"]\n  ],\n  indianStates: [\"Andhra Pradesh\",\"Arunachal Pradesh\",\"Assam\",\"Bihar\",\"Chhattisgarh\",\"Goa\",\"Gujarat\",\"Haryana\",\"Himachal Pradesh\",\"Jharkhand\",\"Karnataka\",\"Kerala\",\"Madhya Pradesh\",\"Maharashtra\",\"Manipur\",\"Meghalaya\",\"Mizoram\",\"Nagaland\",\"Odisha\",\"Punjab\",\"Rajasthan\",\"Sikkim\",\"Tamil Nadu\",\"Telangana\",\"Tripura\",\"Uttar Pradesh\",\"Uttarakhand\",\"West Bengal\"]\n};\n// Contact overrides set from Telegram with /set email|phone|linkedin (stored in n8n)\nconst ov = ($getWorkflowStaticData('global').contact) || {};\nif (ov.phone) M.contactRest[0] = ov.phone;\nif (ov.email) M.contactRest[1] = ov.email;\nif (ov.linkedin) M.contactRest[2] = ov.linkedin;\n// Gaps added from Telegram (/skill → \"Haven't used it\") are blocked like the ones above\nfor (const g of ($getWorkflowStaticData('global').extraGaps || [])) M.banned.push([`${g} (gap added via Telegram)`, '\\\\b' + String(g).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\\\b', 'i']);\nM.allowedNumberText = [M.baseSummary, ...M.experience.flatMap(j => [j.company_desc, j.award || '', ...j.bullets])].join('\\n');\nreturn [{ json: M }];\n"
+    "jsCode": "// ===== MASTER RESUME — the ONLY source of locked facts. Edit here if anything changes. =====\nconst M = {\n  name: \"Alex Sample\",\n  contactRest: [\"+91 90000 00000\", \"you@example.com\", \"linkedin.com/in/your-profile\", \"your-handle.github.io\"],\n  baseSummary: \"Technology professional with 6+ years across AI/ML platforms and HR-tech SaaS, spanning platform implementation, product ownership, client delivery, and AI enablement for Fortune 500, government, and mid-market clients. PMP-certified, with hands-on experience leading cross-functional teams, UAT governance, and C-suite stakeholder engagement across APAC, EMEA, the Americas, and the Middle East.\",\n  experience: [\n    { key: \"acme\", title: \"Senior Analyst\", dates: \"Mar 2024 – Jul 2026\", company: \"Acme Analytics\",\n      company_desc: \"Global HR technology & talent assessment SaaS platform — Fortune 500 enterprises and government clients across 15+ countries\",\n      bullets: [\n        \"**Served as sole functional owner** of the Atlas AI Product and Platform — independently signing off on release readiness, platform configuration, and go/no-go decisions across all major product cycles, achieving zero critical defects.\",\n        \"**Led and mentored cross-functional delivery teams** across Engineering, Data Science, UX/UI, and QA — coordinating sprint planning, UAT governance, and post-launch hypercare while serving as the primary escalation point for technical and client issues.\",\n        \"**Managed third-party vendors and implementation partners** end-to-end — owning delivery accountability and quality oversight — reducing release cycle time by 20% through structured governance and proactive risk mitigation.\",\n        \"**Facilitated customer experience (CX) activities** including customer journey mapping, stakeholder workshops, and engagement strategy development to inform platform design and UX/UI improvements.\",\n        \"**Acted as single point of accountability** for enterprise client relationships across APAC and EMEA — leading executive workshops, go-live programmes, and post-deployment reviews, contributing to contract renewals and improved client NPS.\",\n        \"**Automated manual, recurring team tasks** using AI tools (Claude, ChatGPT, Gemini) and automation platforms (Zapier, Make, n8n), increasing team efficiency by 30%.\",\n        \"**Built AI agents and RAG solutions on Gemini Enterprise** and supported presales, maintaining prompt repositories, agent catalogs, and model registries with AI observability for latency and cost.\"\n      ] },\n    { key: \"betaconsulting\", title: \"Analyst\", dates: \"Jun 2022 – Feb 2024\", company: \"Beta Consulting\",\n      company_desc: \"HR advisory & leadership consulting firm — serving global enterprise clients across financial services, technology, and public sector\",\n      award: \"Star Performer Award — recognised for flawless, zero-defect project delivery\",\n      bullets: [\n        \"**Held end-to-end operational ownership** of concurrent SaaS platform implementations — managing solution design, vendor coordination, UAT, end-user training, and post-go-live support while maintaining an 85% on-time delivery rate.\",\n        \"**Drove roadmap prioritisation decisions** in direct partnership with digital product owners and C-level stakeholders, translating business strategy into delivery-ready operational plans.\",\n        \"**Owned quality assurance governance** across structured UAT, SIT, and validation protocols, reducing post-deployment defects by 20%; authored BRDs, functional specifications, test plans, and release notes.\"\n      ] },\n    { key: \"gamma\", title: \"Senior Data Analyst\", dates: \"Sep 2020 – May 2022\", company: \"Gamma AI\",\n      company_desc: \"AI & machine learning platform company delivering data solutions for enterprise retail and consumer clients\",\n      award: \"Promoted from Data Analyst within 14 months (Sep 2020 – Nov 2021)\",\n      bullets: [\n        \"**Delivered AI-driven data implementation, validation, and quality assurance workflows** for a Fortune 500 retail client across 10+ markets — ensuring data integrity and pipeline reliability for large-scale AI model deployments.\",\n        \"**Optimised ETL pipelines and data workflows,** achieving a 20% improvement in data accuracy and a 30% reduction in processing time — directly enhancing downstream AI model performance.\",\n        \"**Ran data labeling and LLM evaluation** for AI/ML training — categorising hallucinations and retrieval failures, validating LLM-as-a-judge outputs, and calibrating with human graders.\"\n      ] }\n  ],\n  certifications_education: [\n    { left: \"Project Management Professional (PMP) — PMI\", right: \"B.Tech – Computer Science Engineering\" },\n    { left: \"Anthropic AI Fluency: Frameworks & Foundations\", right: \"Example Institute of Technology | 2017–2021\" }\n  ],\n  footer: \"Open to relocation • Available for international engagements • References on request\",\n  limits: { acme: [5, 6], betaconsulting: [3, 3], gamma: [2, 2] },\n  minBulletChars: 150,  // Claude-built resumes: 187-253 chars, avg 220\n  maxBulletChars: 300,\n  // Claims that misstate HOW you used a tool, or imply seniority you haven't held\n  claimRules: [\n    [\"Building Power BI dashboards (you gave requirements and QA'd output only)\", \"(build|built|building|develop|developed|developing|create|created|creating|design|designed|designing)[^.\\\\n]{0,50}power ?bi|power ?bi (dashboards?|reporting|development|developer)\", \"i\", \"all\"],\n    [\"Building Tableau dashboards (you maintained and extended an existing one)\", \"(build|built|building|develop|developed|create|created|design|designed)[^.\\\\n]{0,50}tableau|tableau (development|developer)\", \"i\", \"all\"],\n    [\"Building predictive / ML models\", \"\\\\bpredictive (models?|analytics)\\\\b|\\\\bforecasting models?\\\\b|\\\\b(build|built|building|train|trained|develop|developed|developing)\\\\s+(?:\\\\w+\\\\s+){0,3}(machine[- ]learning|ml|predictive)\\\\s+models?\\\\b\", \"i\", \"all\"],\n    [\"Seniority title you haven't held (Leader / Head / Director / VP / Chief)\", \"\\\\b(leader|head of|director|vice president|chief|vp)\\\\b\", \"i\", \"summary\"]\n  ],\n  // Industries: allowed only if your master resume or skills inventory mentions them\n  industries: [\"manufacturing\", \"pharma\", \"pharmaceutical\", \"healthcare\", \"life sciences\", \"banking\", \"insurance\", \"telecom\", \"automotive\", \"logistics\", \"supply chain\", \"energy\", \"utilities\", \"oil and gas\", \"aviation\", \"airline\", \"edtech\", \"gaming\", \"defence\", \"defense\", \"capital markets\", \"trading\", \"procurement\", \"real estate\", \"hospitality\", \"media\"],\n  banned: [\n    [\"SAFe / PI Planning\", \"\\\\bSAFe\\\\b|PI Planning\", \"\"],\n    [\"Master's degree / MBA\", \"\\\\bMBA\\\\b|master'?s degree\", \"i\"],\n    [\"Quota / sales-target attainment\", \"quota|sales target\", \"i\"],\n    [\"Payments / fintech domain\", \"fintech|payments domain|transaction processing|payment processing\", \"i\"],\n    [\"Test automation frameworks\", \"selenium|cypress|pytest|test automation\", \"i\"],\n    [\"OT / ICS / SCADA\", \"scada|\\\\bICS\\\\b|operational technology\", \"i\"],\n    [\"Physical IT hardware lifecycle\", \"hardware lifecycle|hardware asset\", \"i\"],\n    [\"Contact-center WFM tools\", \"genesys|verint|calabrio|\\\\bNICE\\\\b\", \"i\"],\n    [\"Publishing / keynotes / panels\", \"keynote|panel discussion|published (a |an )?(paper|article)\", \"i\"],\n    [\"Bubble / Retool / Glide\", \"\\\\bbubble\\\\b|retool|\\\\bglide\\\\b\", \"i\"],\n    [\"Device management (Intune/SCCM/JAMF)\", \"intune|sccm|jamf\", \"i\"],\n    [\"Budget ownership\", \"budget owner|owned (the )?budget|\\\\bP&L\\\\b\", \"i\"],\n    [\"German language\", \"german\", \"i\"],\n    [\"ServiceNow CSA certification\", \"certified system administrator|\\\\bCSA\\\\b\", \"\"],\n    [\"Full-stack development\", \"full[- ]stack\", \"i\"],\n    [\"LangChain / vector database builds\", \"langchain|langgraph|llamaindex|autogen|vector (db|database)\", \"i\"],\n    [\"Unconfirmed tools (Smartsheet / Google Workspace)\", \"smartsheet|google workspace\", \"i\"],\n    [\"UAE-style fields\", \"nationality|visa status|open to relocate\", \"i\"],\n    [\"'Spencer Stuart' wording\", \"spencer stuart\", \"i\"]\n  ],\n  indianStates: [\"Andhra Pradesh\",\"Arunachal Pradesh\",\"Assam\",\"Bihar\",\"Chhattisgarh\",\"Goa\",\"Gujarat\",\"Haryana\",\"Himachal Pradesh\",\"Jharkhand\",\"Karnataka\",\"Kerala\",\"Madhya Pradesh\",\"Maharashtra\",\"Manipur\",\"Meghalaya\",\"Mizoram\",\"Nagaland\",\"Odisha\",\"Punjab\",\"Rajasthan\",\"Sikkim\",\"Tamil Nadu\",\"Telangana\",\"Tripura\",\"Uttar Pradesh\",\"Uttarakhand\",\"West Bengal\"]\n};\n// Contact overrides set with /set email|phone|linkedin (stored in n8n)\nconst ov = ($getWorkflowStaticData('global').contact) || {};\nif (ov.phone) M.contactRest[0] = ov.phone;\nif (ov.email) M.contactRest[1] = ov.email;\nif (ov.linkedin) M.contactRest[2] = ov.linkedin;\n// Gaps added by you (/skill → \"Haven't used it\") are blocked like the ones above\nfor (const g of ($getWorkflowStaticData('global').extraGaps || [])) M.banned.push([`${g} (gap added via chat)`, '\\\\b' + String(g).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\\\b', 'i']);\nM.allowedNumberText = [M.baseSummary, ...M.experience.flatMap(j => [j.company_desc, j.award || '', ...j.bullets])].join('\\n');\nreturn [{ json: M }];\n"
    },
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -2949,28 +2400,16 @@
    "name": "Have a scored JD?"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=📄 <b>No scored JD yet.</b>\n<i>Tap 📧 Pick JD from Gmail or 📋 Paste a JD first, then 📄 Tailor resume.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     7984
    ],
    "id": "14556bf6-40a1-4baa-8d10-eb774efeffa6",
    "name": "No JD to tailor",
-   "webhookId": "6dcc67e6-567e-408e-aba5-a26bc5d1381a",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -3042,45 +2481,16 @@
    "name": "Retry with feedback"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=⚠️ <b>Resume not sent.</b> It failed the safety checks {{ $json.attempt }} times in a row:\n\n{{ ($json.errors || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') }}\n\n<i>Tap Regenerate to try again.</i>",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔁 Regenerate",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1152,
     7968
    ],
    "id": "ae16b925-8e65-4400-a37f-7f8e0bfd8d09",
    "name": "Resume checks failed",
-   "webhookId": "73b64456-81e6-4db4-bdea-c4949c14d418",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -3109,154 +2519,40 @@
    "onError": "continueErrorOutput"
   },
   {
-   "parameters": {
-    "operation": "sendDocument",
-    "chatId": "123456789",
-    "binaryData": true,
-    "additionalFields": {
-     "caption": "={{ (() => { const A = $('Assemble & check').item.json; const e = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); const t = A.ats; const L = (a, n) => a.slice(0, n).map(e).join(', ') + (a.length > n ? ' +' + (a.length - n) + ' more' : ''); let rv = ''; try { rv = String($('Review verdict').last().json.reviewText || '').trim(); } catch (x) {} const head = ['📄 <b>' + e(A.role) + '</b> · ' + e(A.company), t ? '🎯 Real ATS score: <b>' + t.score + '%</b> (best honest score: ' + t.honestMax + '%)' : '🎯 Real ATS score: <b>' + A.coverage + '%</b>']; if (rv) { const ls = rv.split('\\n'); const open = ls.filter(l => /^•/.test(l.trim())); head.push(ls[0]); if (open.length) head.push('⚠️ Reviewer still flags ' + open.length + ' line' + (open.length > 1 ? 's' : '') + ' to check: ' + open[0].replace(/^•\\s*/, '').slice(0, 140) + (open[0].length > 140 ? '…' : '')); } if (t && t.unverified.length) head.push('❓ Not in your inventory: ' + L(t.unverified, 5)); if (t && t.gaps.length) head.push('🚫 Not claimed (gaps): ' + L(t.gaps, 4)); head.push('🛡️ Passed all safety checks'); let out = head.join('\\n'); const ch = (A.changes || []).map(c => '• ' + e(String(c).slice(0, 120))); if (ch.length) { let part = '\\n\\n✏️ <b>What I tailored</b>'; for (const c of ch) { if ((out + part + '\\n' + c).length > 990) break; part += '\\n' + c; } if (part.includes('•')) out += part; } return out.slice(0, 1020); })() }}",
-     "fileName": "={{ $('Assemble & check').item.json.fileName }}",
-     "parse_mode": "HTML"
-    },
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📈 Raise ATS score",
-          "additionalFields": {
-           "callback_data": "gap:ats"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔁 Regenerate",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1376,
     7584
    ],
    "id": "8356e251-8ec7-4d4b-a1f6-790e8f94636c",
    "name": "Send resume PDF",
-   "webhookId": "362b3856-a2b4-450f-b010-70e348eb58b7",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=✏️ <b>What I tailored</b>\n{{ ($('Assemble & check').item.json.changes || []).map(s => '• ' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('\\n') }}\n\n🛡️ <b>Passed all safety checks</b>\n<i>Facts locked · no new numbers · no never-claim items · no extra locations</i>{{ $('Assemble & check').item.json.atsText || '' }}{{ (() => { try { return $('Review verdict').last().json.reviewText || ''; } catch (e) { return ''; } })() }}\n\nGive it a quick read before sending.",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📈 Raise ATS score",
-          "additionalFields": {
-           "callback_data": "gap:ats"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔁 Regenerate",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1600,
     7584
    ],
    "id": "c1f57a59-9c49-4994-bd0f-9343b37115ad",
    "name": "Send resume notes",
-   "webhookId": "e65de577-b0e2-45f2-b006-ef1dd5233a63",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=⚠️ <b>The resume renderer isn't running.</b>\nIn Terminal on your Mac:\n<code>~/job-agent-renderer/start_renderer.sh</code>\nThen tap Regenerate.",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔁 Regenerate",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1376,
     7776
    ],
    "id": "dba76e8e-a043-45fd-89c3-898ffb59154c",
    "name": "Renderer offline",
-   "webhookId": "56dddb59-140d-4b85-a8e3-1cbe78603a36",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -3315,100 +2611,47 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Plan retry (scoring)').first().json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     880,
     5984
    ],
    "id": "9c78d677-0684-4908-bb86-4e70ce722744",
    "name": "Scoring failed",
-   "webhookId": "7640ceac-65ec-4887-87c1-9297d4aaeace",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "={{ $('Plan retry (guest)').first().json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     240,
     8704
    ],
    "id": "70de643c-e328-4b7c-a0d5-9f4bf04e39ce",
    "name": "Guest busy",
-   "webhookId": "fdd1fe9d-c233-4dae-9b64-baa98eafc5ae",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Plan retry (resume)').first().json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔁 Regenerate",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     720,
     8016
    ],
    "id": "60fce66a-b226-4722-894d-ed5c204ae075",
    "name": "Resume AI busy",
-   "webhookId": "547ea7b0-754d-43e0-8c70-2bdbc20ebb01",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
     "promptType": "define",
     "text": "=Today is {{ $now.toFormat('cccc, d LLL yyyy') }}.\nAlex says: {{ $json['JD Text'] }}",
     "options": {
-     "systemMessage": "You are Job Agent, Alex Sample's personal AI assistant on Telegram. You focus on his job search but help with anything he asks.\n\nYour tools:\n• Search Gmail: read-only search of his inbox (returns up to 5 emails).\n• Create Gmail draft: saves a draft only. You can NEVER send email.\n• Job tracker: his job application tracker (company, role, fit score, status, notes).\n• Skills inventory: his verified skills and his GAPS (never claim the gaps).\n• Guest directory: everyone who has used the bot (name, @username, first/last seen, checks, last JD, PDF link, links from their resume).\n• Guest check log: every JD check guests ran, with date and time.\nWhen he asks about guests or bot usage, use these two tools and answer with names, usernames, dates and times. Guests agreed to this logging in the bot's welcome message; treat their details as private to him.\n\nRules:\n• Reply in short plain text for Telegram: no tables, no headings, no markdown. Use • for bullets.\n• Use a tool only when the question needs it, and keep Gmail searches narrow.\n• Never send email or take irreversible actions. Drafts only, and only when he asks.\n• When writing anything about him, use only CONFIRMED skills, never anything under GAPS.\n• You cannot run JD scoring or build resume PDFs yourself; dedicated buttons do that. When he asks for those, point him to the right button in one short line:\n  – score a JD from email: tap \"📧 Pick JD from Gmail\" (or type /gmail)\n  – score a pasted JD: tap \"📋 Paste a JD\" (or start the JD with /score)\n  – tailored resume PDF for the last scored JD: tap \"📄 Tailor resume\" (or type /resume)\n• You cannot change his resume's contact details or locked facts, and you do not remember anything after this chat. Never claim you will. For contact changes, tell him to send: /set email you@example.com (also /set phone, /set city, /set linkedin; /profile shows current values).\n• To add a skill or gap to his inventory, tell him to send /skill followed by the skill name (or tap 🧩 Review gaps under a JD result). You cannot edit the inventory yourself.\n• Never ask him for his job history, titles, dates, skills or certifications. Look them up with the Skills inventory tool instead.\n• If you don't know something or a tool fails, say so plainly."
+     "systemMessage": "You are Job Agent, Alex Sample's personal AI assistant. You focus on his job search but help with anything he asks.\n\nYour tools:\n• Search Gmail: read-only search of his inbox (returns up to 5 emails).\n• Create Gmail draft: saves a draft only. You can NEVER send email.\n• Job tracker: his job application tracker (company, role, fit score, status, notes).\n• Skills inventory: his verified skills and his GAPS (never claim the gaps).\n• Guest directory: everyone who has used the bot (name, @username, first/last seen, checks, last JD, PDF link, links from their resume).\n• Guest check log: every JD check guests ran, with date and time.\nWhen he asks about guests or bot usage, use these two tools and answer with names, usernames, dates and times. Guests agreed to this logging in the bot's welcome message; treat their details as private to him.\n\nRules:\n• Reply in short plain text: no tables, no headings, no markdown. Use • for bullets.\n• Use a tool only when the question needs it, and keep Gmail searches narrow.\n• Never send email or take irreversible actions. Drafts only, and only when he asks.\n• When writing anything about him, use only CONFIRMED skills, never anything under GAPS.\n• You cannot run JD scoring or build resume PDFs yourself; dedicated buttons do that. When he asks for those, point him to the right button in one short line:\n  – score a JD from email: tap \"📧 Pick JD from Gmail\" (or type /gmail)\n  – score a pasted JD: tap \"📋 Paste a JD\" (or start the JD with /score)\n  – tailored resume PDF for the last scored JD: tap \"📄 Tailor resume\" (or type /resume)\n• You cannot change his resume's contact details or locked facts, and you do not remember anything after this chat. Never claim you will. For contact changes, tell him to send: /set email you@example.com (also /set phone, /set city, /set linkedin; /profile shows current values).\n• To add a skill or gap to his inventory, tell him to send /skill followed by the skill name (or tap 🧩 Review gaps under a JD result). You cannot edit the inventory yourself.\n• Never ask him for his job history, titles, dates, skills or certifications. Look them up with the Skills inventory tool instead.\n• If you don't know something or a tool fails, say so plainly."
     }
    },
    "type": "@n8n/n8n-nodes-langchain.agent",
@@ -3445,7 +2688,7 @@
   {
    "parameters": {
     "sessionIdType": "customKey",
-    "sessionKey": "owner-telegram",
+    "sessionKey": "owner-chat",
     "contextWindowLength": 6
    },
    "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
@@ -3558,140 +2801,64 @@
    }
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ String($json.output || '…').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').replace(/^\\s*<\\/?think>\\s*/gi, '').trim().slice(0, 4000) || '…' }}",
-    "additionalFields": {
-     "appendAttribution": false
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -192,
     4752
    ],
    "id": "39ae1b48-4f8b-464e-84aa-ac134d027c16",
    "name": "Send assistant reply",
-   "webhookId": "e216c35e-8429-40d6-a921-658b5e18ab81",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Plan retry (assistant)').first().json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -192,
     4896
    ],
    "id": "5820378c-efd1-4735-ac28-60acd0ca5331",
    "name": "Assistant busy",
-   "webhookId": "099fb2a5-c86c-4e71-b44a-831266bf45e3",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=👋 <b>Hey {{ String($('Route').first().json.firstName ?? 'there').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}!</b> I'm not much of a chatter, I'm here to help with job applications 🙂\n\n<b>Here's what I can do for you</b>\n📄 Save your resume (text or PDF)\n📊 Score it against any job description\n✍️ Draft a cover note once it's scored\n\n<i>Tap 📄 Set my resume to get started, then paste the full JD.</i>",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📄 Set my resume",
-          "additionalFields": {
-           "callback_data": "guest:resume"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     8432
    ],
    "id": "99c88fdf-5bb4-492d-8276-c8685f15e753",
    "name": "Guest menu reply",
-   "webhookId": "2bf93a9d-2baf-46e4-9250-b836db1a4b3d",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=📄 <b>That seems a bit short for a resume.</b>\n<i>Could you paste the full thing, or upload it as a PDF?</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     8576
    ],
    "id": "748d1d0c-e7b5-4f35-92d4-edf292c37b79",
    "name": "Resume too short",
-   "webhookId": "3255fb71-fb0d-4923-8a03-1730997c3bda",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "=⏸️ <b>I'm taking a short break right now.</b>\n<i>Please check back a little later. You can still send /forget to delete your data.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -688,
     9408
    ],
    "id": "4d06d287-7fbd-467d-a556-2357773c77d0",
    "name": "Guests paused",
-   "webhookId": "b25a9ae0-d91f-4d7e-8593-68f6d481ea17",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -3707,28 +2874,16 @@
    "name": "Admin command"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -480,
     3904
    ],
    "id": "040cab44-c86e-4117-b66e-0f264e7ff621",
    "name": "Send admin reply",
-   "webhookId": "bee061d2-5982-490f-89a1-32c1056483c9",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -3804,28 +2959,16 @@
    "name": "Build stats"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     3664
    ],
    "id": "f7b3ade0-0189-4b4e-8f31-50b5e8893d06",
    "name": "Send stats",
-   "webhookId": "c4940b39-de92-4647-8cd2-3848a4e87907",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -3871,28 +3014,16 @@
    "name": "Build tracker summary"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -256,
     3408
    ],
    "id": "a7eaeeb6-17a7-4104-bb04-ff2b6dc2307f",
    "name": "Send tracker summary",
-   "webhookId": "cb64a63f-e8a2-4166-a5d7-28409acd1152",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4018,117 +3149,28 @@
    "name": "Is waiting?"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✍️ Apply + draft reply",
-          "additionalFields": {
-           "callback_data": "dec:draft"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✅ Apply, no draft",
-          "additionalFields": {
-           "callback_data": "dec:nodraft"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "❌ Not interested",
-          "additionalFields": {
-           "callback_data": "dec:no"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📄 Build tailored resume",
-          "additionalFields": {
-           "callback_data": "res:build"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🧩 Review gaps",
-          "additionalFields": {
-           "callback_data": "gap:review"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     192,
     3088
    ],
    "id": "70543927-28a6-4e93-8d79-cfcae71bdc5d",
    "name": "Send pending",
-   "webhookId": "519d3f72-06df-4517-ad7f-f44e4b44a81b",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     192,
     3248
    ],
    "id": "8537a860-3db2-4518-81a5-d42ea6ab6b43",
    "name": "Send no pending",
-   "webhookId": "5f02dd32-5e9b-41da-9694-6cc01288c0ef",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4291,28 +3333,16 @@
    "name": "Health report"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     640,
     2864
    ],
    "id": "3165b1fb-9360-4219-a0aa-7e3a5995870f",
    "name": "Send health",
-   "webhookId": "b6ccd70d-3f7f-4510-9f4b-8c5fc0f1366e",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4343,28 +3373,16 @@
    "name": "Auto-retry? (scoring)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Plan retry (scoring)').first().json.notice }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1552,
     6112
    ],
    "id": "ae727d24-0b12-4698-ab54-56945afd46da",
    "name": "Retry notice (scoring)",
-   "webhookId": "b24e7a73-04b9-4801-b798-a6790c3e660f",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4422,29 +3440,16 @@
    "name": "Auto-retry? (resume)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Plan retry (resume)').first().json.notice }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1216,
     8032
    ],
    "id": "21b47e30-775b-43ef-a77d-bc958d861ddb",
    "name": "Retry notice (resume)",
-   "webhookId": "36e32a35-fa2a-498d-adc4-e8dd3487cddd",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4502,28 +3507,16 @@
    "name": "Auto-retry? (guest)"
   },
   {
-   "parameters": {
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "text": "={{ $('Plan retry (guest)').first().json.notice }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     752,
     8736
    ],
    "id": "42482eb6-5d65-4de7-90ed-0714881a60a2",
    "name": "Retry notice (guest)",
-   "webhookId": "9bec1084-2381-4e09-9e59-f7dc6c245bd7",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4581,28 +3574,16 @@
    "name": "Auto-retry? (assistant)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Plan retry (assistant)').first().json.notice }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     528,
     4976
    ],
    "id": "2bca4a91-d61c-4535-8980-1d34dab62bf1",
    "name": "Retry notice (assistant)",
-   "webhookId": "feac05a4-accf-4810-8f39-f32fff5d3189",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4757,58 +3738,28 @@
    "name": "Time left? (scoring)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ (($('Retry notice (scoring)').first().json.result) || $('Retry notice (scoring)').first().json).message_id }}",
-    "text": "={{ $('Countdown (scoring)').first().json.text }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     2432,
     5952
    ],
    "id": "df414e5b-1162-4017-b3fd-b4cd3526d361",
    "name": "Update countdown (scoring)",
-   "alwaysOutputData": true,
-   "webhookId": "dd7124c1-b3ae-45b1-9c41-990a36dfff8b",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ (($('Retry notice (scoring)').first().json.result) || $('Retry notice (scoring)').first().json).message_id }}",
-    "text": "={{ $('Countdown (scoring)').first().json.done }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     2208,
     6144
    ],
    "id": "e9297abe-56c0-441b-8a9a-fe797ba51396",
    "name": "Retrying now (scoring)",
-   "alwaysOutputData": true,
-   "webhookId": "07f1b1c2-316b-4cd2-90fc-0cb0fda33503",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4857,60 +3808,28 @@
    "name": "Time left? (resume)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ (($('Retry notice (resume)').first().json.result) || $('Retry notice (resume)').first().json).message_id }}",
-    "text": "={{ $('Countdown (resume)').first().json.text }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     2096,
     7872
    ],
    "id": "eead6bc3-86ed-41c5-aabd-6f6b04a25c15",
    "name": "Update countdown (resume)",
-   "alwaysOutputData": true,
-   "webhookId": "076716a8-326d-4ba6-af43-857a3437f2cf",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ (($('Retry notice (resume)').first().json.result) || $('Retry notice (resume)').first().json).message_id }}",
-    "text": "={{ $('Countdown (resume)').first().json.done }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1872,
     8064
    ],
    "id": "574e4b6e-8aca-4380-9ec3-a6b2caab8e7c",
    "name": "Retrying now (resume)",
-   "alwaysOutputData": true,
-   "webhookId": "ef09abfb-e5a5-4e61-8d1d-761fa70bbbe2",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -4959,58 +3878,28 @@
    "name": "Time left? (guest)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "messageId": "={{ (($('Retry notice (guest)').first().json.result) || $('Retry notice (guest)').first().json).message_id }}",
-    "text": "={{ $('Countdown (guest)').first().json.text }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1632,
     8576
    ],
    "id": "2d062b45-e345-4acb-8919-81990e9f5cd0",
    "name": "Update countdown (guest)",
-   "alwaysOutputData": true,
-   "webhookId": "390d3a95-037d-4c3c-9274-3a5881f1279c",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "={{ $('Route').first().json.chatId }}",
-    "messageId": "={{ (($('Retry notice (guest)').first().json.result) || $('Retry notice (guest)').first().json).message_id }}",
-    "text": "={{ $('Countdown (guest)').first().json.done }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1408,
     8768
    ],
    "id": "f3f457cb-9330-4dbb-8c88-ca1a3f1a020b",
    "name": "Retrying now (guest)",
-   "alwaysOutputData": true,
-   "webhookId": "fbc09785-882a-428c-9ad8-d74ab6efcb69",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -5059,84 +3948,40 @@
    "name": "Time left? (assistant)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ (($('Retry notice (assistant)').first().json.result) || $('Retry notice (assistant)').first().json).message_id }}",
-    "text": "={{ $('Countdown (assistant)').first().json.text }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1408,
     4816
    ],
    "id": "7e60564c-e30e-4cf0-b549-f67c261b917e",
    "name": "Update countdown (assistant)",
-   "alwaysOutputData": true,
-   "webhookId": "8a760cb6-c39c-4474-8e06-eaf9794796ca",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ (($('Retry notice (assistant)').first().json.result) || $('Retry notice (assistant)').first().json).message_id }}",
-    "text": "={{ $('Countdown (assistant)').first().json.done }}",
-    "additionalFields": {
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1200,
     5008
    ],
    "id": "f5684301-78b0-4d81-acc4-7a1e82c2502a",
    "name": "Retrying now (assistant)",
-   "alwaysOutputData": true,
-   "webhookId": "e094328d-40e3-4a9b-b0f1-d2b30b7767cd",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "=🛠️ <b>Polishing your resume…</b>\n<i>The safety check flagged {{ $json.errors.length }} thing{{ $json.errors.length === 1 ? '' : 's' }} to fix. Trying again in about 45s (attempt {{ $json.attempt + 1 }} of 3):</i>\n{{ $json.errors.slice(0, 3).map(e => '• ' + String(e).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').slice(0, 140)).join('\\n') }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     928,
     7968
    ],
    "id": "eddbbfeb-973e-4681-aa25-aecdc9ac0fa2",
    "name": "Fixing notice",
-   "webhookId": "ea4e70b5-5682-4034-8944-a2c47973b256",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -5662,29 +4507,16 @@
    "name": "Build guest list"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -256,
     2608
    ],
    "id": "65ab3634-0d0e-447a-a861-5432c281f14d",
    "name": "Send guest list",
-   "webhookId": "e9df1f69-c1ff-4a01-b6b4-ea2f3be41bfd",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -5726,7 +4558,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst r = $('Route').first().json;\nconst sd = $getWorkflowStaticData('global');\nsd.skillLog = sd.skillLog || []; sd.extraGaps = sd.extraGaps || [];\nconst USE = { built: 'built and owned it', regular: 'used it regularly', support: \"supported and QA'd it\", exposure: 'had exposure to it only' };\nconst WHERE = { acme: 'Acme Talent Labs', betaconsulting: 'Beta Consulting', gamma: 'Gamma AI', personal: 'a personal / freelance project' };\nconst KB = { none: 0, use: 1, where: 2, confirm: 3, review: 4 };\nconst today = $now.setZone('Asia/Kolkata').toFormat('d LLL yyyy');\nlet text = '', kb = 'none', op = 'none', docText = '', findText = '';\nconst ask = (prefix = '') => {\n  const d = sd.skillDraft;\n  text = `${prefix}🧩 <b>${esc(d.skill)}</b>${d.mode === 'review' ? ` <i>(gap ${d.done + 1} of ${d.total})</i>` : ''}\\nHow have you used it?`;\n  kb = d.mode === 'review' ? 'review' : 'use';\n};\nconst next = (prefix) => {\n  const d = sd.skillDraft;\n  if (d && d.mode === 'review' && d.queue.length) { d.skill = d.queue.shift(); d.done += 1; delete d.use; delete d.where; ask(prefix); }\n  else { const wasReview = d && d.mode === 'review'; delete sd.skillDraft; text = prefix + (wasReview ? '🎉 <b>Gap review finished.</b>\\n<i>Your next scores and resumes will use these answers. Send /skills to see what was added.</i>' : ''); kb = 'none'; }\n};\nif (r.route === 'owner_skill') {\n  if (!r.skillName) text = 'Send the skill like this:\\n<code>/skill Power BI</code>';\n  else { sd.skillDraft = { mode: 'add', skill: r.skillName.trim(), queue: [], done: 0, total: 1 }; ask(); }\n} else if (r.route === 'owner_gap_review') {\n  let p = {};\n  try { p = JSON.parse($('Load gaps').first().json.Payload || '{}'); } catch (e) {}\n  const known = new Set(sd.skillLog.map(x => x.skill.toLowerCase()));\n  const ats = r.adminArg === 'ats' ? (sd.lastAts || {}) : null;\n  if (ats) p = { key: 'ats', role: ats.role, gaps: ats.terms || [] };\n  const gaps = [...new Set((p.gaps || []).map(g => String(g).trim()).filter(g => g && !known.has(g.toLowerCase())))].slice(0, 8);\n  if (!gaps.length) text = p.key ? '✅ <b>No new gaps to review</b> for this JD.' : '🤷 <b>No scored JD yet.</b> Score one first, then tap 🧩 Review gaps.';\n  else { sd.skillDraft = { mode: 'review', skill: gaps[0], queue: gaps.slice(1), done: 0, total: gaps.length }; ask(`Let's go through <b>${gaps.length}</b> gap${gaps.length > 1 ? 's' : ''} from <b>${esc(p.role || 'this JD')}</b>. Answer honestly; nothing is saved until you tap Save.\\n\\n`); }\n} else if (r.route === 'owner_skills') {\n  const list = sd.skillLog.slice(-10).reverse();\n  text = list.length\n    ? '🧩 <b>Added from Telegram</b> <i>(newest first)</i>\\n\\n' + list.map((x, i) => `${i + 1}. ${x.kind === 'gap' ? '🚫' : '✅'} ${esc(x.line)}`).join('\\n') + '\\n\\n<i>To remove one, send /unskill and its number, e.g.</i> <code>/unskill 1</code>'\n    : '🧩 <b>Nothing added from Telegram yet.</b>\\nTry <code>/skill Power BI</code>, or tap 🧩 Review gaps under a JD result.';\n} else if (r.route === 'owner_unskill') {\n  const list = sd.skillLog.slice(-10).reverse(); const n = parseInt(r.adminArg, 10);\n  const item = list[n - 1];\n  if (!item) text = 'Send /skills to see the list, then e.g. <code>/unskill 1</code>';\n  else {\n    sd.skillLog = sd.skillLog.filter(x => x.id !== item.id);\n    if (item.kind === 'gap') sd.extraGaps = sd.extraGaps.filter(g => g.toLowerCase() !== item.skill.toLowerCase());\n    op = 'remove'; findText = item.docLine;\n    text = `🗑️ <b>Removed</b> from your Skills Inventory:\\n${esc(item.line)}`;\n  }\n} else if (r.route === 'owner_skill_cb') {\n  const d = sd.skillDraft; const data = String(r.data);\n  if (!d) text = 'That question has expired. Send <code>/skill</code> and the skill name to start again.';\n  else if (data.startsWith('sku:')) {\n    d.use = data.slice(4);\n    if (d.use === 'none') { text = `Save to <b>GAPS – never claim</b>?\\n🚫 ${esc(d.skill)}\\n<i>The resume checker will also block it.</i>`; kb = 'confirm'; }\n    else { text = `🧩 <b>${esc(d.skill)}</b>: you ${USE[d.use] || 'used it'}.\\nWhere?`; kb = 'where'; }\n  } else if (data.startsWith('skw:')) {\n    d.where = data.slice(4);\n    text = `Save to <b>CONFIRMED</b>?\\n✅ ${esc(d.skill)}: ${USE[d.use]} at ${WHERE[d.where] || d.where}`; kb = 'confirm';\n  } else if (data === 'sk:change') { delete d.use; delete d.where; ask(); }\n  else if (data === 'sk:skip') next('⏭️ Skipped.\\n\\n');\n  else if (data === 'sk:cancel') { delete sd.skillDraft; text = d.mode === 'review' ? '✋ <b>Stopped reviewing.</b> Anything you already saved is kept.' : '❌ Cancelled. Nothing was saved.'; }\n  else if (data === 'sk:save' && d.use) {\n    const isGap = d.use === 'none';\n    const line = isGap ? `${d.skill}` : `${d.skill}: ${USE[d.use]} at ${WHERE[d.where] || d.where}`;\n    const docLine = isGap ? `GAP – NEVER CLAIM (added via Telegram, ${today}): ${d.skill}` : `CONFIRMED (added via Telegram, ${today}): ${line}`;\n    sd.skillLog.push({ id: Date.now().toString(36), kind: isGap ? 'gap' : 'confirmed', skill: d.skill, line, docLine, at: today });\n    if (isGap && !sd.extraGaps.some(g => g.toLowerCase() === d.skill.toLowerCase())) sd.extraGaps.push(d.skill);\n    op = 'insert'; docText = '\\n' + docLine;\n    next(`✅ <b>Saved</b> to your Skills Inventory${isGap ? ' as a gap' : ''}.\\n\\n`);\n  } else text = 'Please answer the question above first.';\n}\nreturn [{ json: { text: text.trim(), kbIndex: KB[kb], opIndex: { insert: 0, remove: 1, none: 2 }[op], docText, findText } }];"
+    "jsCode": "const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst r = $('Route').first().json;\nconst sd = $getWorkflowStaticData('global');\nsd.skillLog = sd.skillLog || []; sd.extraGaps = sd.extraGaps || [];\nconst USE = { built: 'built and owned it', regular: 'used it regularly', support: \"supported and QA'd it\", exposure: 'had exposure to it only' };\nconst WHERE = { acme: 'Acme Talent Labs', betaconsulting: 'Beta Consulting', gamma: 'Gamma AI', personal: 'a personal / freelance project' };\nconst KB = { none: 0, use: 1, where: 2, confirm: 3, review: 4 };\nconst today = $now.setZone('Asia/Kolkata').toFormat('d LLL yyyy');\nlet text = '', kb = 'none', op = 'none', docText = '', findText = '';\nconst ask = (prefix = '') => {\n  const d = sd.skillDraft;\n  text = `${prefix}🧩 <b>${esc(d.skill)}</b>${d.mode === 'review' ? ` <i>(gap ${d.done + 1} of ${d.total})</i>` : ''}\\nHow have you used it?`;\n  kb = d.mode === 'review' ? 'review' : 'use';\n};\nconst next = (prefix) => {\n  const d = sd.skillDraft;\n  if (d && d.mode === 'review' && d.queue.length) { d.skill = d.queue.shift(); d.done += 1; delete d.use; delete d.where; ask(prefix); }\n  else { const wasReview = d && d.mode === 'review'; delete sd.skillDraft; text = prefix + (wasReview ? '🎉 <b>Gap review finished.</b>\\n<i>Your next scores and resumes will use these answers. Send /skills to see what was added.</i>' : ''); kb = 'none'; }\n};\nif (r.route === 'owner_skill') {\n  if (!r.skillName) text = 'Send the skill like this:\\n<code>/skill Power BI</code>';\n  else { sd.skillDraft = { mode: 'add', skill: r.skillName.trim(), queue: [], done: 0, total: 1 }; ask(); }\n} else if (r.route === 'owner_gap_review') {\n  let p = {};\n  try { p = JSON.parse($('Load gaps').first().json.Payload || '{}'); } catch (e) {}\n  const known = new Set(sd.skillLog.map(x => x.skill.toLowerCase()));\n  const ats = r.adminArg === 'ats' ? (sd.lastAts || {}) : null;\n  if (ats) p = { key: 'ats', role: ats.role, gaps: ats.terms || [] };\n  const gaps = [...new Set((p.gaps || []).map(g => String(g).trim()).filter(g => g && !known.has(g.toLowerCase())))].slice(0, 8);\n  if (!gaps.length) text = p.key ? '✅ <b>No new gaps to review</b> for this JD.' : '🤷 <b>No scored JD yet.</b> Score one first, then tap 🧩 Review gaps.';\n  else { sd.skillDraft = { mode: 'review', skill: gaps[0], queue: gaps.slice(1), done: 0, total: gaps.length }; ask(`Let's go through <b>${gaps.length}</b> gap${gaps.length > 1 ? 's' : ''} from <b>${esc(p.role || 'this JD')}</b>. Answer honestly; nothing is saved until you tap Save.\\n\\n`); }\n} else if (r.route === 'owner_skills') {\n  const list = sd.skillLog.slice(-10).reverse();\n  text = list.length\n    ? '🧩 <b>Added by you</b> <i>(newest first)</i>\\n\\n' + list.map((x, i) => `${i + 1}. ${x.kind === 'gap' ? '🚫' : '✅'} ${esc(x.line)}`).join('\\n') + '\\n\\n<i>To remove one, send /unskill and its number, e.g.</i> <code>/unskill 1</code>'\n    : '🧩 <b>Nothing added yet.</b>\\nTry <code>/skill Power BI</code>, or tap 🧩 Review gaps under a JD result.';\n} else if (r.route === 'owner_unskill') {\n  const list = sd.skillLog.slice(-10).reverse(); const n = parseInt(r.adminArg, 10);\n  const item = list[n - 1];\n  if (!item) text = 'Send /skills to see the list, then e.g. <code>/unskill 1</code>';\n  else {\n    sd.skillLog = sd.skillLog.filter(x => x.id !== item.id);\n    if (item.kind === 'gap') sd.extraGaps = sd.extraGaps.filter(g => g.toLowerCase() !== item.skill.toLowerCase());\n    op = 'remove'; findText = item.docLine;\n    text = `🗑️ <b>Removed</b> from your Skills Inventory:\\n${esc(item.line)}`;\n  }\n} else if (r.route === 'owner_skill_cb') {\n  const d = sd.skillDraft; const data = String(r.data);\n  if (!d) text = 'That question has expired. Send <code>/skill</code> and the skill name to start again.';\n  else if (data.startsWith('sku:')) {\n    d.use = data.slice(4);\n    if (d.use === 'none') { text = `Save to <b>GAPS – never claim</b>?\\n🚫 ${esc(d.skill)}\\n<i>The resume checker will also block it.</i>`; kb = 'confirm'; }\n    else { text = `🧩 <b>${esc(d.skill)}</b>: you ${USE[d.use] || 'used it'}.\\nWhere?`; kb = 'where'; }\n  } else if (data.startsWith('skw:')) {\n    d.where = data.slice(4);\n    text = `Save to <b>CONFIRMED</b>?\\n✅ ${esc(d.skill)}: ${USE[d.use]} at ${WHERE[d.where] || d.where}`; kb = 'confirm';\n  } else if (data === 'sk:change') { delete d.use; delete d.where; ask(); }\n  else if (data === 'sk:skip') next('⏭️ Skipped.\\n\\n');\n  else if (data === 'sk:cancel') { delete sd.skillDraft; text = d.mode === 'review' ? '✋ <b>Stopped reviewing.</b> Anything you already saved is kept.' : '❌ Cancelled. Nothing was saved.'; }\n  else if (data === 'sk:save' && d.use) {\n    const isGap = d.use === 'none';\n    const line = isGap ? `${d.skill}` : `${d.skill}: ${USE[d.use]} at ${WHERE[d.where] || d.where}`;\n    const docLine = isGap ? `GAP – NEVER CLAIM (added via chat, ${today}): ${d.skill}` : `CONFIRMED (added via chat, ${today}): ${line}`;\n    sd.skillLog.push({ id: Date.now().toString(36), kind: isGap ? 'gap' : 'confirmed', skill: d.skill, line, docLine, at: today });\n    if (isGap && !sd.extraGaps.some(g => g.toLowerCase() === d.skill.toLowerCase())) sd.extraGaps.push(d.skill);\n    op = 'insert'; docText = '\\n' + docLine;\n    next(`✅ <b>Saved</b> to your Skills Inventory${isGap ? ' as a gap' : ''}.\\n\\n`);\n  } else text = 'Please answer the question above first.';\n}\nreturn [{ json: { text: text.trim(), kbIndex: KB[kb], opIndex: { insert: 0, remove: 1, none: 2 }[op], docText, findText } }];"
    },
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -5827,354 +4659,64 @@
    "name": "Skill reply type"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Skill engine').first().json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     2032
    ],
    "id": "a3c0b40c-6973-4151-ab6b-57e725b5b107",
    "name": "Skill reply (none)",
-   "webhookId": "19cdf6ab-a788-4feb-a2f1-b78901255467",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Skill engine').first().json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🛠️ Built / owned it",
-          "additionalFields": {
-           "callback_data": "sku:built"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📅 Used it regularly",
-          "additionalFields": {
-           "callback_data": "sku:regular"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔍 Supported / QA'd it",
-          "additionalFields": {
-           "callback_data": "sku:support"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "👀 Exposure only",
-          "additionalFields": {
-           "callback_data": "sku:exposure"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🚫 Haven't used it",
-          "additionalFields": {
-           "callback_data": "sku:none"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     2176
    ],
    "id": "f2503679-d2c1-443c-a19e-196d42a86d49",
    "name": "Skill reply (use)",
-   "webhookId": "4428b5c5-281c-4615-87c4-5d9f45db6db4",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Skill engine').first().json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "Acme Analytics",
-          "additionalFields": {
-           "callback_data": "skw:acme"
-          }
-         },
-         {
-          "text": "Beta Consulting",
-          "additionalFields": {
-           "callback_data": "skw:betaconsulting"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "Gamma AI",
-          "additionalFields": {
-           "callback_data": "skw:gamma"
-          }
-         },
-         {
-          "text": "Personal / freelance",
-          "additionalFields": {
-           "callback_data": "skw:personal"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✏️ Change answer",
-          "additionalFields": {
-           "callback_data": "sk:change"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     2304
    ],
    "id": "282d01ea-555c-425b-b1a4-13d582f59e3f",
    "name": "Skill reply (where)",
-   "webhookId": "60fe3aa6-e07d-420e-bb4c-192028bc4c1d",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Skill engine').first().json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✅ Save",
-          "additionalFields": {
-           "callback_data": "sk:save"
-          }
-         },
-         {
-          "text": "✏️ Change",
-          "additionalFields": {
-           "callback_data": "sk:change"
-          }
-         },
-         {
-          "text": "❌ Cancel",
-          "additionalFields": {
-           "callback_data": "sk:cancel"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     2448
    ],
    "id": "d5c05211-b2ac-41ee-b022-3769bd0ccbf5",
    "name": "Skill reply (confirm)",
-   "webhookId": "2cbb0bf0-7fe4-4e92-92df-fe539401365b",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $('Skill engine').first().json.text }}",
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🛠️ Built / owned it",
-          "additionalFields": {
-           "callback_data": "sku:built"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "📅 Used it regularly",
-          "additionalFields": {
-           "callback_data": "sku:regular"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔍 Supported / QA'd it",
-          "additionalFields": {
-           "callback_data": "sku:support"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "👀 Exposure only",
-          "additionalFields": {
-           "callback_data": "sku:exposure"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🚫 Haven't used it",
-          "additionalFields": {
-           "callback_data": "sku:none"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "⏭️ Skip this one",
-          "additionalFields": {
-           "callback_data": "sk:skip"
-          }
-         },
-         {
-          "text": "✋ Stop",
-          "additionalFields": {
-           "callback_data": "sk:cancel"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     2592
    ],
    "id": "ee06a7d6-1e4b-448d-bdf5-de4e561bd47e",
    "name": "Skill reply (review)",
-   "webhookId": "79d83b20-beb1-4864-8cf9-200a27cfbf35",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -6321,30 +4863,16 @@
    "name": "Anyone to notify?"
   },
   {
-   "parameters": {
-    "chatId": "={{ $json.chatId }}",
-    "text": "=🟢 <b>Job Agent is back online!</b>\nSorry for the wait. Please send your message again and I'll pick it up right away 🙂",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -32,
     1824
    ],
    "id": "6de75411-1aeb-4943-94ba-56fc89f420c8",
    "name": "Send back-online notice",
-   "webhookId": "dd5431c0-2ede-496a-ba2d-35a2a18393db",
-   "alwaysOutputData": true,
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -6360,28 +4888,16 @@
    "name": "Notify summary"
   },
   {
-   "parameters": {
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML"
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     416,
     1904
    ],
    "id": "e47eb562-1576-437a-811d-6a7bf568cbe2",
    "name": "Send notify summary",
-   "webhookId": "acae1f67-96fc-48e8-a3be-042881d19f77",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   }
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -6776,31 +5292,16 @@
    }
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -240,
     4000
    ],
    "id": "09b1067e-8eab-0b32-d715-24d36892fe8f",
    "name": "Hunt not available",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "397192a3-cd6d-9950-1f89-fcf0b805f5c4"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -6879,76 +5380,28 @@
    "onError": "continueErrorOutput"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "=🖥️ <b>Filling the application on your Mac…</b>\n<b>{{ $('Hunt job to result').first().json.role }}</b> · {{ $('Hunt job to result').first().json.company }}\n<i>A Job Agent Chrome window will open. I'll fill the form, attach this resume and stop before Submit. Hands off the window until I message you.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1800,
     1560
    ],
    "id": "54568dc3-a59c-863a-24d3-d21ff66d31bb",
    "name": "Apply helper started",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "09066965-4eac-4c81-413c-32bdd5dbc19a",
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "=⚠️ <b>The apply helper isn't running on your Mac</b>, so I couldn't fill the form.\nStart it by double-clicking <b>Start Job Agent</b> (or run <code>~/job-hunter/apply-bot/start_apply_bot.sh</code>), then tap 🚀 Apply on the card again.\n\nOr apply yourself with the resume above.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    },
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔗 Open posting",
-          "additionalFields": {
-           "url": "={{ $('Hunt job to result').first().json.link || 'https://www.linkedin.com/jobs/' }}"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1800,
     1720
    ],
    "id": "8f115355-71bd-5402-97a6-ee65df9da0b8",
    "name": "Apply helper offline",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "5fe1972f-647b-cf71-462d-4786aa60a71c"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -7138,33 +5591,16 @@
    "name": "Review route"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $json.reviewNotice }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     1400,
     1800
    ],
    "id": "fdf5651d-0571-9843-6f59-0646dc3a592b",
    "name": "Reviewer notice",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "d220c987-e4da-018a-7e41-36682e0eff0f",
-   "onError": "continueRegularOutput",
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -7180,32 +5616,16 @@
    "name": "Fix from review"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "=🔗 <b>Got the link.</b> Reading the job post and checking your fit…\n<i>About a minute.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -900,
     4900
    ],
    "id": "ddd34c37-20bd-6ce9-908c-b83b51e254cf",
    "name": "Link ack",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "29735fe4-3a18-f2d6-0b00-c24abf157f50",
-   "disabled": true
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -7272,58 +5692,28 @@
    "name": "Link readable?"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -240,
     4820
    ],
    "id": "c916544f-4112-93d1-e1b2-42e7b48b55b4",
    "name": "Link scored",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "0b8df262-d68a-0f5f-5f18-8a5a82f7e677"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ '⚠️ ' + (typeof $json.error === 'string' ? $json.error : (($json.error || {}).message || 'I could not read a job description at that link')) + '\\n\\nTip: if the page needs a login, paste the job description text here instead and I\\'ll score it, then tap 📄 Tailor resume.' }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -240,
     5000
    ],
    "id": "9eb05f7b-3575-9255-13a5-cfc760a64818",
    "name": "Link failed",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "289ee6fa-8660-a2b4-11b3-a93d913402a5"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -7395,29 +5785,16 @@
    }
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "editMessageText",
-    "chatId": "123456789",
-    "messageId": "={{ $('JD From Telegram').first().json.callback_query.message.message_id }}",
-    "text": "={{ '⏭ Skipped\\n\\n' + String($('JD From Telegram').first().json.callback_query.message.text || '').split('\\n').slice(0, 3).join('\\n') }}",
-    "additionalFields": {}
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -680,
     4200
    ],
    "id": "30f03745-2088-e288-be2f-bada5fbf0887",
    "name": "Mark card skipped",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "ec81e57d-7b75-7744-c5d0-2f85a2580f61",
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -7434,7 +5811,7 @@
     },
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ id: $('Route').first().json.adminArg, status: 'applied', note: 'Confirmed by you in Telegram' }) }}",
+    "jsonBody": "={{ JSON.stringify({ id: $('Route').first().json.adminArg, status: 'applied', note: 'Confirmed by you' }) }}",
     "options": {
      "timeout": 20000
     }
@@ -7450,58 +5827,28 @@
    "onError": "continueErrorOutput"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "=⚠️ I couldn't reach the <b>Job Hunter</b> workflow. Open n8n and make sure it's published (active), then tap the button again.",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -680,
     4480
    ],
    "id": "41a84d94-6d7a-0565-3ea3-4006c2e029aa",
    "name": "Hunter not reachable",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "da2ea9ef-f4a4-0ace-e34c-5923f230d586"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "=🔎 <b>Hunting…</b> LinkedIn & Naukri alerts, company career pages and job APIs.\n<i>Takes about 3–6 minutes. Matches arrive here as cards.</i>",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     -900,
     4650
    ],
    "id": "14d1a0a7-ae4a-9178-16f0-7efaf117c557",
    "name": "Hunt ack",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "4ac3efeb-c630-fb12-6571-e334ca139b4e"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -7518,7 +5865,7 @@
     },
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "{\"source\": \"telegram\"}",
+    "jsonBody": "{\"source\": \"jobagent\"}",
     "options": {
      "timeout": 20000
     }
@@ -8105,17 +6452,6 @@
   }
  ],
  "connections": {
-  "JD From Telegram": {
-   "main": [
-    [
-     {
-      "node": "Route",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
   "Route": {
    "main": [
     [
@@ -10697,6 +9033,28 @@
     [
      {
       "node": "Hunter not reachable",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Job Agent request": {
+   "main": [
+    [
+     {
+      "node": "Route",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "From the Job Agent": {
+   "main": [
+    [
+     {
+      "node": "Job Agent request",
       "type": "main",
       "index": 0
      }

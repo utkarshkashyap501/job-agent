@@ -13,7 +13,7 @@ cp "$REPO/config/ai_providers.json" "$JH/"
 [[ -f "$JH/.ai_keys.json" ]] || { cp "$REPO/config/ai_keys.example.json" "$JH/.ai_keys.json"; chmod 600 "$JH/.ai_keys.json"; }
 [[ -f "$JH/logs/learned_filters.json" ]] || cp "$REPO/config/learned_filters.example.json" "$JH/logs/learned_filters.json"
 [[ -f "$JH/logs/skip_companies.json"  ]] || echo "[]" > "$JH/logs/skip_companies.json"
-cp "$REPO"/scripts/{watchdog.sh,send_to_bot.sh} "$JH/"
+cp "$REPO/scripts/watchdog.sh" "$JH/"
 cp "$REPO"/renderer/{render_server.py,generate_resume.py,start_renderer.sh} "$RD/"
 chmod +x "$JH"/*.sh "$JH"/apply-bot/*.sh "$RD"/*.sh
 

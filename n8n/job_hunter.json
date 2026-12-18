@@ -620,31 +620,16 @@
    "name": "Digest"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $json.summary }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     2400,
     100
    ],
    "id": "02bc8809-6e6a-91d0-9343-44e76fda01e2",
    "name": "Send summary",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "183f1c03-cafc-951b-2d81-9a2d8b2d2d5f"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -660,67 +645,16 @@
    "name": "Split cards"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    },
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🚀 Apply",
-          "additionalFields": {
-           "callback_data": "=hunt:a:{{ $json.Id }}"
-          }
-         },
-         {
-          "text": "⏭ Skip",
-          "additionalFields": {
-           "callback_data": "=hunt:s:{{ $json.Id }}"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔗 Open posting",
-          "additionalFields": {
-           "url": "={{ $json.url }}"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     2800,
     100
    ],
    "id": "e0aa9329-20ad-4b7b-ee82-0a6f8b76e55d",
    "name": "Send job card",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "a6c95ec5-412e-c5bc-cb0b-e54e8fa62fd9",
-   "onError": "continueRegularOutput"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1272,90 +1206,28 @@
    "name": "Needs a button?"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $('Status update').first().json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    },
-    "replyMarkup": "inlineKeyboard",
-    "inlineKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "✅ I submitted it",
-          "additionalFields": {
-           "callback_data": "=hunt:d:{{ $('Status update').first().json.id }}"
-          }
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🔗 Open posting",
-          "additionalFields": {
-           "url": "={{ $('Status update').first().json.link || 'https://www.linkedin.com/jobs/' }}"
-          }
-         }
-        ]
-       }
-      }
-     ]
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     800,
     720
    ],
    "id": "9d150f19-faad-6b70-8219-51469743ade5",
    "name": "Tell status (buttons)",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "193d3553-c744-5de6-68a9-fb712a356051"
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
-   "parameters": {
-    "resource": "message",
-    "operation": "sendMessage",
-    "chatId": "123456789",
-    "text": "={{ $('Status update').first().json.text }}",
-    "additionalFields": {
-     "appendAttribution": false,
-     "parse_mode": "HTML",
-     "disable_web_page_preview": true
-    }
-   },
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
+   "parameters": {},
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
    "position": [
     800,
     880
    ],
    "id": "ae6bb682-caf9-5f5e-779e-c41bbc71beaa",
    "name": "Tell status",
-   "credentials": {
-    "telegramApi": {
-     "name": "Telegram account"
-    }
-   },
-   "webhookId": "ad7573bd-7c7e-1eeb-6fb9-3b1c88b3f9af",
-   "retryOnFail": true,
-   "maxTries": 2,
-   "waitBetweenTries": 3000
+   "notes": "Chat message step: not used in the PC version (the dashboard shows this)"
   },
   {
    "parameters": {
@@ -1508,13 +1380,13 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "http://localhost:5678/webhook/00000000-0000-4000-8000-000000000001/webhook",
+    "url": "http://localhost:5678/webhook/copilot",
     "sendHeaders": true,
     "headerParameters": {
      "parameters": [
       {
-       "name": "X-Telegram-Bot-Api-Secret-Token",
-       "value": "CHANGE_ME_TELEGRAM_SECRET"
+       "name": "x-hunt-key",
+       "value": "CHANGE_ME_HUNT_KEY"
       }
      ]
     },
@@ -1859,7 +1731,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// Saves the scored link as a Job Hunt row and builds the reply for Telegram.\nconst j = $('Read the link').first().json;\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nlet s = null;\ntry { s = JSON.parse(String($input.first().json.choices[0].message.content).replace(/^```(json)?|```$/g, '').trim()); } catch (e) {}\nconst ok = !!(s && Number.isFinite(Number(s.fit_score)));\nconst arr = v => (Array.isArray(v) ? v : v ? [String(v)] : []).map(String).slice(0, 12);\nconst score = ok ? Math.max(0, Math.min(100, Math.round(Number(s.fit_score)))) : '';\nconst r = {\n  // a name you approved in the dashboard always wins (empty = no company in the PDF name)\n  company: j.companyLocked ? (j.company || 'Unknown') : (ok && s.company && s.company !== 'Unknown' ? s.company : j.company) || 'Unknown',\n  role: (j.roleLocked && j.title) || (ok && s.role) || j.title || 'Role', location: (ok && s.location) || j.location || '',\n  duplicate: false, fit_score: score || 0, verdict: ok ? String(s.verdict || '').toLowerCase() : 'unscored',\n  matched: ok ? arr(s.matched) : [], gaps: ok ? arr(s.gaps) : [], do_not_claim: ok ? arr(s.do_not_claim) : [],\n  one_line_note: ok ? String(s.one_line_note || '').slice(0, 160) : 'Not scored (AI busy)',\n};\nr.key = (r.company + ' | ' + r.role).toLowerCase();\nconst now = $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd HH:mm');\nconst payload = Object.assign({}, r, { link: j.url, jd: j.description, email: j.email || '', recruiter: j.recruiter || '', source: j.source });\nconst bars = Math.round((Number(score) || 0) / 10);\nconst text = `🔗 <b>Your link</b> · ${score === '' ? 'not scored' : `<b>${score}/100</b>  ${'▰'.repeat(bars)}${'▱'.repeat(10 - bars)}`}\\n<b>${esc(r.role)}</b>\\n🏢 ${esc(r.company)} · 📍 ${esc(r.location || 'n/a')}\\n` +\n  (r.gaps.length ? `\\n⚠️ <b>Gaps</b> (won't be claimed)\\n${r.gaps.slice(0, 4).map(g => '• ' + esc(g)).join('\\n')}\\n` : '') +\n  `\\n📄 Tailoring your resume now, then I'll fill the application on your Mac.`;\nreturn [{ json: {\n  row: { Id: j.id, Found: now, Source: j.source || 'Your link', Company: r.company, Role: r.role, Location: r.location, Link: j.url,\n    'Apply Type': j.applyType, Score: score, Verdict: r.verdict, Note: r.one_line_note, Gaps: r.gaps.join(', ').slice(0, 400),\n    Status: j.source === 'Recruiter post' ? 'Recruiter post' : 'From your link', Updated: now, Payload: JSON.stringify(payload), Key: j.key },\n  reply: { ok: true, id: j.id, score: score === '' ? null : score, text: text.slice(0, 3900) },\n} }];\n"
+    "jsCode": "// Saves the scored link as a Job Hunt row and builds the reply.\nconst j = $('Read the link').first().json;\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nlet s = null;\ntry { s = JSON.parse(String($input.first().json.choices[0].message.content).replace(/^```(json)?|```$/g, '').trim()); } catch (e) {}\nconst ok = !!(s && Number.isFinite(Number(s.fit_score)));\nconst arr = v => (Array.isArray(v) ? v : v ? [String(v)] : []).map(String).slice(0, 12);\nconst score = ok ? Math.max(0, Math.min(100, Math.round(Number(s.fit_score)))) : '';\nconst r = {\n  // a name you approved in the dashboard always wins (empty = no company in the PDF name)\n  company: j.companyLocked ? (j.company || 'Unknown') : (ok && s.company && s.company !== 'Unknown' ? s.company : j.company) || 'Unknown',\n  role: (j.roleLocked && j.title) || (ok && s.role) || j.title || 'Role', location: (ok && s.location) || j.location || '',\n  duplicate: false, fit_score: score || 0, verdict: ok ? String(s.verdict || '').toLowerCase() : 'unscored',\n  matched: ok ? arr(s.matched) : [], gaps: ok ? arr(s.gaps) : [], do_not_claim: ok ? arr(s.do_not_claim) : [],\n  one_line_note: ok ? String(s.one_line_note || '').slice(0, 160) : 'Not scored (AI busy)',\n};\nr.key = (r.company + ' | ' + r.role).toLowerCase();\nconst now = $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd HH:mm');\nconst payload = Object.assign({}, r, { link: j.url, jd: j.description, email: j.email || '', recruiter: j.recruiter || '', source: j.source });\nconst bars = Math.round((Number(score) || 0) / 10);\nconst text = `🔗 <b>Your link</b> · ${score === '' ? 'not scored' : `<b>${score}/100</b>  ${'▰'.repeat(bars)}${'▱'.repeat(10 - bars)}`}\\n<b>${esc(r.role)}</b>\\n🏢 ${esc(r.company)} · 📍 ${esc(r.location || 'n/a')}\\n` +\n  (r.gaps.length ? `\\n⚠️ <b>Gaps</b> (won't be claimed)\\n${r.gaps.slice(0, 4).map(g => '• ' + esc(g)).join('\\n')}\\n` : '') +\n  `\\n📄 Tailoring your resume now, then I'll fill the application on your Mac.`;\nreturn [{ json: {\n  row: { Id: j.id, Found: now, Source: j.source || 'Your link', Company: r.company, Role: r.role, Location: r.location, Link: j.url,\n    'Apply Type': j.applyType, Score: score, Verdict: r.verdict, Note: r.one_line_note, Gaps: r.gaps.join(', ').slice(0, 400),\n    Status: j.source === 'Recruiter post' ? 'Recruiter post' : 'From your link', Updated: now, Payload: JSON.stringify(payload), Key: j.key },\n  reply: { ok: true, id: j.id, score: score === '' ? null : score, text: text.slice(0, 3900) },\n} }];\n"
    },
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,

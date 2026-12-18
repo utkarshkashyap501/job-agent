@@ -1,6 +1,6 @@
 # Job Agent
 
-An AI job-application agent that runs on your own Mac. It finds jobs and recruiter posts, scores each one against your real experience, tailors a one-page PDF resume for it, and applies by email, Naukri 1-click or LinkedIn Easy Apply. You approve things on Telegram or on a local dashboard, or let auto-pilot handle it.
+An AI job-application agent that runs on your own Mac. It finds jobs and recruiter posts, scores each one against your real experience, tailors a one-page PDF resume for it, and applies by email, Naukri 1-click or LinkedIn Easy Apply. You run it from a dashboard on your Mac: review each draft yourself, or let auto-pilot handle it.
 
 Everything runs locally on free tiers: n8n in Docker, a Python helper, a resume renderer, and an AI router that spreads calls across Groq, NVIDIA and Gemini.
 
@@ -13,15 +13,14 @@ Everything runs locally on free tiers: n8n in Docker, a Python helper, a resume 
 Claude follows [`CLAUDE.md`](CLAUDE.md) and does the setup end to end. Your part is the things that need your own hands:
 
 - answering questions about your experience
-- signing in to Google, ngrok and the job sites
-- creating a Telegram bot
+- signing in to Google and the job sites
 - pasting your own API keys
 
 Plan for about an hour.
 
 **You'll need:**
 - a Mac (Apple Silicon or Intel)
-- a Google account and a Telegram account
+- a Google account
 - a free [Groq](https://console.groq.com) API key
 - optionally, free [NVIDIA](https://build.nvidia.com) and [Google AI Studio](https://aistudio.google.com) keys as backups
 
@@ -31,15 +30,15 @@ Plan for about an hour.
 - **Reads recruiter posts.** It reads LinkedIn hiring posts, including screenshots through OCR, and picks up every email address in a post. It skips job-seeker, freshers-only and off-target posts, and learns from the posts you dismiss.
 - **Tailors your resume.** It builds a resume for each job description using only facts from your master resume and skills library. It rejects inflated claims and gives an ATS-style coverage score.
 - **Applies for you.** Email applications are scheduled for working hours, with duplicate and attachment-name checks. Naukri 1-click runs in a background browser and answers the screening questions. LinkedIn Easy Apply forms are filled in, but it never presses the final Submit on its own.
-- **Telegram bot.** Paste a job description to get a fit score and a tailored PDF. You can also approve applications and add new skills from Telegram.
+- **Stays on your Mac.** Nothing is exposed to the internet: no chat bot, no tunnel. The parts talk to each other over localhost.
 - **Dashboard** at `http://127.0.0.1:8766`. It has New, Drafts, Scheduled, Applied, Failed and Dismissed views, plus role-category and remote filters, auto-pilot controls and AI usage.
 
 ## How it fits together
 
 ```
-Telegram ─► ngrok ─► n8n (Docker :5678)
+Dashboard (:8766) ─► n8n (Docker :5678, localhost only)
                      ├─ Job Hunter workflow      search, scoring, webhooks
-                     └─ Co-pilot workflow        bot, resume tailoring, Gmail / Sheets / Docs
+                     └─ Co-pilot workflow        resume tailoring, Gmail / Sheets / Docs
                           │
                           ▼
             Apply helper (:8766)   dashboard, auto-pilot, browser automation, AI router

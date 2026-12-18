@@ -7,7 +7,7 @@
 
 Reads ~/job-hunter/my_details.json (see templates/my_details.example.json). Never prints secrets.
 """
-import json, os, re, secrets, shutil, string, subprocess, sys, time, urllib.request, uuid
+import json, os, re, secrets, shutil, string, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -17,7 +17,7 @@ DETAILS = JH / "my_details.json"
 SECRETS = JH / ".secrets.json"
 CONFIG = JH / "apply-bot" / "config.json"
 WORKFLOWS = {"job_hunter.json": "Job Hunter (search + apply)", "copilot.json": "Job Application Co-pilot (Groq free)"}
-CRED_TYPES = ["gmailOAuth2", "googleDocsOAuth2Api", "googleDriveOAuth2Api", "googleSheetsOAuth2Api", "groqApi", "telegramApi"]
+CRED_TYPES = ["gmailOAuth2", "googleDocsOAuth2Api", "googleDriveOAuth2Api", "googleSheetsOAuth2Api", "groqApi"]
 SAMPLE_TERMS = ["Alex Sample", "Alex_Sample", "Acme Analytics", "Acme Talent Labs", "Beta Consulting", "Gamma AI", "Delta Advisory",
                 "Atlas", "Example Institute of Technology", "your-handle", "your-profile", "90000 00000", "9000000000"]
 
@@ -54,13 +54,10 @@ def details():
     d = load(DETAILS)
     if not d:
         die(f"{DETAILS} is missing. Copy templates/my_details.example.json there and fill it in.")
-    need = ["first_name", "last_name", "phone", "linkedin_handle", "current_employer", "school", "sheet_id", "skills_doc_id",
-            "telegram_chat_id", "ngrok_domain"]
+    need = ["first_name", "last_name", "phone", "linkedin_handle", "current_employer", "school", "sheet_id", "skills_doc_id"]
     miss = [k for k in need if not str(d.get(k, "")).strip() or "CHANGE" in str(d.get(k, ""))]
     if miss:
         die("Fill these in my_details.json first: " + ", ".join(miss))
-    if not str(d["telegram_chat_id"]).lstrip("-").isdigit():
-        die("telegram_chat_id must be the numeric id from @userinfobot")
     return d
 
 
@@ -68,20 +65,12 @@ def substitutions(d, s):
     full = f'{d["first_name"]} {d["last_name"]}'.strip()
     file_prefix = re.sub(r"[^A-Za-z0-9]+", "_", full).strip("_")
     prev = list(d.get("previous_employers") or []) + ["", ""]
-    ngrok = d["ngrok_domain"].replace("https://", "").replace("http://", "").strip("/")
-    public = (d.get("public_url") or f"https://{ngrok}").rstrip("/")
     phone_digits = re.sub(r"\D", "", d["phone"])[-10:]
     pairs = [
         # secrets and ids
         ("CHANGE_ME_HUNT_KEY", s["hunt_key"]),
-        ("CHANGE_ME_TELEGRAM_SECRET", s["telegram_secret"]),
-        ("00000000-0000-4000-8000-000000000001", s["telegram_webhook"]),
         ("YOUR_GOOGLE_SHEET_ID", d["sheet_id"]),
         ("YOUR_SKILLS_DOC_ID", d["skills_doc_id"]),
-        ("123456789", str(d["telegram_chat_id"])),
-        ("https://YOUR-NGROK-DOMAIN.ngrok-free.dev", f"https://{ngrok}"),
-        ("YOUR-NGROK-DOMAIN.ngrok-free.dev", ngrok),
-        ("https://YOUR-WORKER.workers.dev", public),
         # identity
         ("Alex_Sample", file_prefix), ("ALEX SAMPLE", full.upper()), ("Alex Sample", full),
         ("linkedin.com/in/your-profile", f'linkedin.com/in/{d["linkedin_handle"]}'),
@@ -124,15 +113,8 @@ def prepare():
     s.setdefault("hunt_key", secrets.token_hex(16))
     s.setdefault("copilot_id", rid())
     s.setdefault("hunter_id", rid())
-    s.setdefault("telegram_webhook", str(uuid.uuid4()))
     save(SECRETS, s, private=True)
-
-    # workflows: new random ids per install; the Telegram secret n8n uses is "<workflow id>_<trigger node id>"
     READY.mkdir(parents=True, exist_ok=True)
-    cop = json.loads((REPO / "n8n" / "copilot.json").read_text())
-    trig = next(n for n in cop["nodes"] if n["type"].endswith("telegramTrigger"))
-    s["telegram_secret"] = f'{s["copilot_id"]}_{trig["id"]}'
-    save(SECRETS, s, private=True)
     pairs, rx = substitutions(d, s)
 
     review = {}
@@ -141,8 +123,6 @@ def prepare():
         w["id"] = s[wid_key]
         w["active"] = False
         for n in w["nodes"]:
-            if n["type"].endswith("telegramTrigger"):
-                n["webhookId"] = s["telegram_webhook"]
             raw = json.dumps(n["parameters"], ensure_ascii=False)
             hits = [t for t in SAMPLE_TERMS if t in raw]
             if hits and n["name"] != "Master resume":
@@ -151,15 +131,11 @@ def prepare():
         (READY / name).write_text(json.dumps(w, ensure_ascii=False, indent=1) + "\n")
 
     # installed helper files
-    targets = [JH / "apply-bot" / "apply_bot.py", JH / "apply-bot" / "dashboard.html", JH / "send_to_bot.sh", JH / "watchdog.sh",
+    targets = [JH / "apply-bot" / "apply_bot.py", JH / "apply-bot" / "dashboard.html", JH / "watchdog.sh",
                Path.home() / "job-agent-renderer" / "render_server.py"]
-    ngrok_bin = shutil.which("ngrok") or "/opt/homebrew/bin/ngrok"
     for p in targets:
         if p.exists():
             p.write_text(apply(p.read_text(), pairs, rx))
-    plist = Path.home() / "Library/LaunchAgents/com.jobagent.ngrok.plist"
-    if plist.exists():
-        plist.write_text(apply(plist.read_text(), pairs, rx).replace("/opt/homebrew/bin/ngrok", ngrok_bin))
     app = JH / "app"
     app.mkdir(exist_ok=True)
     for f in ("start.sh", "stop.sh", "status.sh", "main.applescript"):
@@ -167,12 +143,11 @@ def prepare():
     shutil.copy(REPO / "CLAUDE.md", app / "CLAUDE.md")
 
     cfg = load(CONFIG, {}) or {}
-    cfg.update(hunt_key=s["hunt_key"], telegram_secret=s["telegram_secret"], telegram_webhook=s["telegram_webhook"],
-               owner_chat_id=int(d["telegram_chat_id"]))
+    cfg.update(hunt_key=s["hunt_key"])
     save(CONFIG, cfg, private=True)
 
     print(f"✔ Workflows ready in {READY} (ids {s['hunter_id']}, {s['copilot_id']})")
-    print("✔ Helper, scripts, LaunchAgent and app scripts personalised; config.json has the keys (not shown)")
+    print("✔ Helper, scripts and app scripts personalised; config.json has the key (not shown)")
     print("→ Next: rewrite the 'Master resume' node in", READY / "copilot.json")
     if review:
         print("→ Then review the wording in these nodes (they described the sample person's career):")

@@ -6,10 +6,10 @@ This folder is a complete AI job-application agent for macOS. The person downloa
 
 The agent runs on the person's Mac:
 
-- **What it does:** finds jobs and recruiter posts, scores each one against the person's real experience, tailors a one-page PDF resume, and applies by email, Naukri 1-click or LinkedIn Easy Apply. They approve things on Telegram or on a local dashboard, or switch on auto-pilot.
+- **What it does:** finds jobs and recruiter posts, scores each one against the person's real experience, tailors a one-page PDF resume, and applies by email, Naukri 1-click or LinkedIn Easy Apply. Everything runs from a local dashboard; they review drafts or switch on auto-pilot. It works on the Mac only (no chat bot, no public tunnel).
 - **n8n** (in Docker, port 5678) runs two workflows:
   - `n8n/job_hunter.json`: search, scoring and the `hunt-*` webhooks.
-  - `n8n/copilot.json`: the Telegram bot, resume tailoring, claim checks, ATS score, Gmail drafts, and Docs/Sheets updates.
+  - `n8n/copilot.json`: resume tailoring, claim checks, ATS score, Gmail drafts, and Docs/Sheets updates. The helper sends it requests on the local webhook `/webhook/copilot` (checked with the hunt key).
 - **Apply helper** `apply-bot/apply_bot.py` (port 8766):
   - The dashboard, auto-pilot and recruiter-post search.
   - Browser automation with Playwright.
@@ -26,9 +26,9 @@ The agent runs on the person's Mac:
    - Never use anything under GAPS - NEVER CLAIM.
    - When unsure, ask with multiple-choice options (Yes, hands-on / Some exposure / No) and record the answer.
 2. **Secrets stay secret.**
-   - Never print, echo or paste API keys, bot tokens, OAuth secrets, the hunt key or the contents of `~/job-hunter/.secrets.json` or `.ai_keys.json`.
+   - Never print, echo or paste API keys, OAuth secrets, the hunt key or the contents of `~/job-hunter/.secrets.json` or `.ai_keys.json`.
    - The person types their own keys into n8n forms or into files you open for them.
-3. **The person signs in.** Open sign-in pages for Google, n8n, ngrok, Telegram, LinkedIn and Naukri, but never type their passwords.
+3. **The person signs in.** Open sign-in pages for Google, n8n, LinkedIn and Naukri, but never type their passwords.
 4. **Never press a final Submit on a job site.** Never send an email for them unless they say so or have switched on auto-pilot.
 5. **Ask before installing software,** and before anything that can't be undone.
 6. **Ask well.** Use clickable multiple-choice questions where you can, a few at a time.
@@ -46,8 +46,8 @@ xattr -dr com.apple.quarantine . 2>/dev/null; chmod +x scripts/*.sh scripts/*.py
 If they're on Windows or Linux, tell them it needs a Mac. The helper uses macOS Keychain, Vision OCR and LaunchAgents.
 
 ### 2. Prerequisites
-1. Check `brew --version`, `docker --version`, `python3 --version` (3.10+) and `ngrok version`.
-2. With their OK, install what's missing: `brew install --cask docker`, `brew install ngrok python@3.12`.
+1. Check `brew --version`, `docker --version`, and `python3 --version` (3.10+).
+2. With their OK, install what's missing: `brew install --cask docker`, `brew install python@3.12`.
 3. Have them open Docker Desktop once.
 4. Set `OpenUIOnStartupDisabled` to true in `~/Library/Group Containers/group.com.docker/settings-store.json`, so Docker doesn't pop a window on each start.
 
@@ -90,21 +90,14 @@ This Google Doc is the agent's source of truth for what the person can honestly 
 ```bash
 docker run -d --name n8n --restart unless-stopped -p 5678:5678 \
   -e GENERIC_TIMEZONE="Asia/Kolkata" -e TZ="Asia/Kolkata" -e N8N_DEFAULT_BINARY_DATA_MODE=filesystem \
-  -e WEBHOOK_URL="https://<their-ngrok-domain>/" --add-host host.docker.internal:host-gateway \
+  -e WEBHOOK_URL="http://localhost:5678/" --add-host host.docker.internal:host-gateway \
   -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
 ```
-Use their own time zone. You'll get the ngrok domain in step 8; if you don't have it yet, do step 8 first.
+Use their own time zone.
 
 Have them open http://localhost:5678 and create the owner account.
 
 ### 8. Accounts the person sets up (guide them click by click)
-- **ngrok.**
-  1. Sign up and copy the authtoken.
-  2. Have them run `ngrok config add-authtoken …` themselves.
-  3. Claim the free static domain under Domains.
-- **Telegram.**
-  1. @BotFather → `/newbot`; they keep the token.
-  2. @userinfobot gives their numeric chat id.
 - **Groq.** Create a free API key at console.groq.com.
 - **Optional backups.** Keys from NVIDIA (build.nvidia.com) and Google AI Studio. Open `~/job-hunter/.ai_keys.json` for them to paste into: `{"nvidia": "...", "gemini": "..."}`.
 - **Google OAuth.**
@@ -117,17 +110,16 @@ Have them open http://localhost:5678 and create the owner account.
   - Google Docs OAuth2
   - Google Drive OAuth2
   - Groq (their key)
-  - Telegram (their bot token)
 
   > Google's Testing mode expires these sign-ins about every 7 days. When n8n says one "needs to be reconnected", they open it and click Reconnect. Publishing the OAuth app removes the limit.
 
 ### 9. Personalise and deploy the workflows
-1. Copy `templates/my_details.example.json` to `~/job-hunter/my_details.json` and fill it in from what you know: name, phone, LinkedIn handle, employers, school, Sheet ID, Doc ID, Telegram chat id, ngrok domain.
+1. Copy `templates/my_details.example.json` to `~/job-hunter/my_details.json` and fill it in from what you know: name, phone, LinkedIn handle, employers, school, Sheet ID, Doc ID.
 2. Run:
    ```bash
    python3 scripts/personalize.py prepare
    ```
-   This generates the hunt key, Telegram secret and fresh workflow IDs, stored privately in `~/job-hunter/.secrets.json`. It also personalises the installed helper and scripts, and writes ready-to-import workflows to `~/job-hunter/n8n/`.
+   This generates the hunt key and fresh workflow IDs, stored privately in `~/job-hunter/.secrets.json`. It also personalises the installed helper and scripts, and writes ready-to-import workflows to `~/job-hunter/n8n/`.
 3. **Rewrite the Master resume.** It's the `Master resume` node in `~/job-hunter/n8n/copilot.json`: its `jsCode` defines `const M = {...}`. Edit that JSON string with Python; never hand-type the whole file. Rebuild `M` from their real resume:
    - `name`, `contactRest` (phone, email, LinkedIn, site), `baseSummary`
    - `experience[]`: one entry per job with `key` (short id), `title`, `dates`, `company`, `company_desc`, optional `award`, and `bullets` (150–300 characters each, starting with a `**bold lead-in**`, only true facts)
@@ -142,7 +134,7 @@ Have them open http://localhost:5678 and create the owner account.
 
 ### 10. Start everything
 ```bash
-for a in renderer applybot ngrok caffeinate watchdog; do launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jobagent.$a.plist; done
+for a in renderer applybot caffeinate watchdog; do launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jobagent.$a.plist; done
 sleep 15; curl -s http://127.0.0.1:8765/health; curl -s http://127.0.0.1:8766/health
 ~/job-hunter/apply-bot/login_sites.sh      # they sign in to LinkedIn and Naukri in the window that opens
 ```
@@ -155,7 +147,7 @@ codesign --force --deep -s - "/Applications/Job Agent.app"
 ```
 
 ### 11. Test with them, then hand over
-1. They send `/start` to their bot, then paste a job description. It should reply with a fit score and a tailored PDF.
+1. In the dashboard, paste a job link. It should come back with a fit score and a tailored PDF in `~/job-hunter/resumes/`.
 2. Open http://127.0.0.1:8766 and run one search together.
 3. Do one email application in hold mode and look at the Gmail draft together.
 4. Turn on auto-pilot in the dashboard only when they're happy with the results.
@@ -164,7 +156,7 @@ Finish by telling them:
 - where the dashboard is
 - how to start and stop the agent (the app)
 - that a Google "reconnect" is needed about weekly
-- that they can add skills from Telegram ("I know X"); the Skill engine adds them under CONFIRMED
+- that new skills go into the skills Doc under CONFIRMED (and honest gaps under GAPS), so every future resume can use them
 
 ## Running and fixing it later
 

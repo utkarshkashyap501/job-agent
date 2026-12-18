@@ -8,13 +8,13 @@
  "website": "",
  "current_employer": "Your current or most recent employer",
  "current_employer_former_name": "",
- "previous_employers": ["Employer before that", "Employer before that one"],
+ "previous_employers": [
+  "Employer before that",
+  "Employer before that one"
+ ],
  "previous_employer_former_name": "",
  "product_name": "",
  "school": "Your college or university",
  "sheet_id": "CHANGE_ME (from the Google Sheet URL)",
- "skills_doc_id": "CHANGE_ME (from the skills Google Doc URL)",
- "telegram_chat_id": "CHANGE_ME (number from @userinfobot)",
- "ngrok_domain": "CHANGE_ME.ngrok-free.dev",
- "public_url": ""
+ "skills_doc_id": "CHANGE_ME (from the skills Google Doc URL)"
 }

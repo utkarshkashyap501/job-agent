@@ -1,15 +1,12 @@
 #!/bin/zsh
 # ──────────────────────────────────────────────────────────────
-#  Start Job Agent: double-click to bring the bot online.
-#  Starts Docker Desktop, n8n, the resume renderer and the ngrok
-#  tunnel, keeps the Mac awake (while plugged in), then checks
-#  that the bot is reachable from the internet.
+#  Start Job Agent: double-click to turn it on.
+#  Starts Docker Desktop, n8n, the resume renderer and the dashboard,
+#  and (in "full" mode) keeps the Mac awake and turns on the watchdog.
 #  Safe to run again anytime: it skips anything already running.
 # ──────────────────────────────────────────────────────────────
 
 # ---- Settings (change these if you rebuild the setup) --------
-NGROK_URL="https://YOUR-NGROK-DOMAIN.ngrok-free.dev"   # your free ngrok domain
-PUBLIC_URL="https://YOUR-WORKER.workers.dev"        # your Cloudflare Worker address
 RENDERER_DIR="$HOME/job-agent-renderer"                              # resume renderer folder
 TIMEZONE="Asia/Kolkata"
 # ---------------------------------------------------------------
@@ -22,9 +19,9 @@ fail() { print -P "   %F{red}✘%f $1"; PROBLEMS=$((PROBLEMS + 1)); }
 step() { print -P "\n%B$1%b"; }
 PROBLEMS=0
 # "light" = only what the Job Agent itself needs (Docker, n8n, resume renderer, dashboard).
-# "full"  = also the Telegram tunnel, keep-awake and the watchdog that restarts anything that drops.
+# "full"  = also keep-awake and the watchdog that restarts anything that drops.
 MODE="${1:-full}"
-if [[ "$MODE" == light ]]; then N=4; else N=6; fi
+if [[ "$MODE" == light ]]; then N=4; else N=5; fi
 
 clear
 if [[ "$MODE" == light ]]; then print -P "%B🤖 Opening Job Agent (just what it needs)…%b  $(date '+%d %b, %I:%M %p')"
@@ -67,7 +64,7 @@ elif docker ps -a --format '{{.Names}}' | grep -qx n8n; then
   docker start n8n >/dev/null && ok "n8n started"
 else
   docker run -d --name n8n --restart unless-stopped -p 5678:5678 \
-    -e N8N_EDITOR_BASE_URL=http://localhost:5678/ -e N8N_WEBHOOK_URL="$PUBLIC_URL/" -e WEBHOOK_URL="$PUBLIC_URL/" -e N8N_PROXY_HOPS=1 \
+    -e N8N_EDITOR_BASE_URL=http://localhost:5678/ -e WEBHOOK_URL=http://localhost:5678/ \
     -e GENERIC_TIMEZONE="$TIMEZONE" -e TZ="$TIMEZONE" \
     -e EXECUTIONS_DATA_PRUNE=true -e EXECUTIONS_DATA_MAX_AGE=26 -e EXECUTIONS_DATA_PRUNE_MAX_COUNT=2500 -e DB_SQLITE_VACUUM_ON_STARTUP=true \
     -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n >/dev/null && ok "n8n created and started"
@@ -94,37 +91,20 @@ launchctl print gui/$U/com.jobagent.watchdog >/dev/null 2>&1 && ok "Watchdog is 
 fi
 
 if [[ "$MODE" == full ]]; then
-# 4) ngrok tunnel ---------------------------------------------------
-step "5/$N  Secure tunnel (ngrok)"
-if pgrep -f "ngrok http" >/dev/null; then
-  ok "Tunnel is already running"
-else
-  svc_up ngrok restart
-  sleep 6
-  pgrep -f "ngrok http" >/dev/null && ok "Tunnel started" || fail "Tunnel didn't start (details: $LOG_DIR/ngrok.log)"
-fi
-
-# 5) Keep awake + online check --------------------------------------
-step "6/$N  Online check"
+# 5) Keep awake -----------------------------------------------------
+step "5/$N  Keep-awake"
 pgrep -f "caffeinate -i -s" >/dev/null || svc_up caffeinate
 ok "Mac will stay awake while plugged in (closing the lid still puts it to sleep)"
-sleep 2
-if curl -fs "$PUBLIC_URL/healthz" >/dev/null; then
-  ok "The bot is reachable from the internet"
-else
-  fail "Not reachable from the internet yet. Wait a minute and run this again."
-fi
-
 fi   # end of the full-only steps
 
 # Summary -----------------------------------------------------------
 print
 if (( PROBLEMS == 0 )) && [[ "$MODE" == light ]]; then
-  print -P "%F{green}%B🟢 Job Agent is open.%b%f Telegram, keep-awake and the watchdog were left off."
+  print -P "%F{green}%B🟢 Job Agent is open.%b%f Keep-awake and the watchdog were left off."
   print    "   You can close this window."
   open "http://localhost:8766"
 elif (( PROBLEMS == 0 )); then
-  print -P "%F{green}%B🟢 Job Agent is ONLINE.%b%f Telegram will confirm within ~5 minutes."
+  print -P "%F{green}%B🟢 Job Agent is running.%b%f"
   print    "   You can close this window. Everything keeps running in the background."
   open "http://localhost:8766"
 else
